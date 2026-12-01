@@ -53,14 +53,16 @@ authRouter.post('/refresh', wrap(async (req, res) => {
   const out = await tx(async (c) => {
     const t = (await q('SELECT * FROM refresh_tokens WHERE token_hash=$1 FOR UPDATE', [sha(refreshToken)], c)).rows[0];
     if (!t) throw unauthorized('Invalid refresh token');
-    if (t.revoked_at) { await q('UPDATE refresh_tokens SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL', [t.user_id], c); throw unauthorized('Refresh token reuse detected; all sessions revoked'); }
+    if (t.revoked_at) { await q('UPDATE refresh_tokens SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL', [t.user_id], c); return { reuse: true as const }; } // commit the revocation, THEN reject (throwing here would roll it back)
     if (new Date(t.expires_at) < new Date()) throw unauthorized('Refresh token expired');
     const u = (await q('SELECT * FROM users WHERE id=$1', [t.user_id], c)).rows[0];
     if (!u || u.status !== 'active') throw unauthorized('Account unavailable');
     await q('UPDATE refresh_tokens SET revoked_at=now() WHERE id=$1', [t.id], c);
-    return { user: publicUser(u), ...(await issueTokens(u, c)) };
+    return { reuse: false as const, user: publicUser(u), ...(await issueTokens(u, c)) };
   });
-  ok(res, out);
+  if (out.reuse) throw unauthorized('Refresh token reuse detected; all sessions revoked');
+  const { reuse: _r, ...data } = out;
+  ok(res, data);
 }));
 
 authRouter.post('/logout', wrap(async (req, res) => {
