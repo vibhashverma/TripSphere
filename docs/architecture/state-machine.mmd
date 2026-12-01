@@ -1,0 +1,21 @@
+stateDiagram-v2
+  [*] --> payment_pending : reservation created from an ACTIVE hold
+  payment_pending --> confirmed : payment succeeded AND hold still live (one tx)
+  payment_pending --> payment_failed : declined / amount_mismatch / provider outage
+  payment_pending --> hold_expired : sweeper (hold TTL) or user releases hold
+  payment_failed --> payment_pending : retry on the same live hold (new idempotency key)
+  payment_failed --> hold_expired : hold expires or 3 failed attempts
+  confirmed --> cancelled : cancel (traveler / manager / support / admin) - inventory released
+  cancelled --> refund_pending : refund due (fee < total) - job queued
+  refund_pending --> refunded : provider refund OK, no fee
+  refund_pending --> partially_refunded : provider refund OK, fee kept
+  refund_pending --> refund_failed : retries exhausted (dead job)
+  refund_failed --> refund_pending : admin retry-refund
+  hold_expired --> [*]
+  refunded --> [*]
+  partially_refunded --> [*]
+  note right of confirmed
+    Frontend can never set a status.
+    Every move is validated by TRANSITIONS{}
+    and recorded in reservation_status_history.
+  end note

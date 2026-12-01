@@ -2,7 +2,11 @@
   "name": "tripsphere",
   "private": true,
   "version": "1.0.0",
-  "workspaces": ["apps/booking-api", "apps/worker", "apps/web"],
+  "workspaces": [
+    "apps/booking-api",
+    "apps/worker",
+    "apps/web"
+  ],
   "scripts": {
     "migrate": "npm -w apps/booking-api run migrate",
     "seed": "npm -w apps/booking-api run seed",
@@ -11,5 +15,8 @@
     "web": "npm -w apps/web run dev",
     "test:api": "npm -w apps/booking-api test",
     "lint": "npm -w apps/booking-api run lint && npm -w apps/web run lint"
+  },
+  "devDependencies": {
+    "mermaid": "^12.4.0"
   }
 }

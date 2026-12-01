@@ -1,0 +1,103 @@
+EXPLAIN (ANALYZE, BUFFERS) evidence — scratch table perf_inventory: 730000 rows (2000 room types x 365 nights)
+
+--- Availability read used by search/detail (PK range scan on (room_type_id,date))
+SELECT room_type_id, date, GREATEST(total_units-held_units-booked_units,0) FROM perf_inventory WHERE room_type_id = ANY($1) AND date >= $2 AND date < $3
+Bitmap Heap Scan on perf_inventory  (cost=4.46..16.32 rows=3 width=24) (actual time=0.039..0.043 rows=3.00 loops=1)
+  Recheck Cond: ((room_type_id = ANY ('{70e22112-92a8-4526-b5e6-9f9faefbd064}'::uuid[])) AND (date >= '2026-12-31'::date) AND (date < '2027-01-03'::date))
+  Heap Blocks: exact=3
+  Buffers: shared hit=6
+  ->  Bitmap Index Scan on perf_inventory_pkey  (cost=0.00..4.46 rows=3 width=0) (actual time=0.018..0.018 rows=3.00 loops=1)
+        Index Cond: ((room_type_id = ANY ('{70e22112-92a8-4526-b5e6-9f9faefbd064}'::uuid[])) AND (date >= '2026-12-31'::date) AND (date < '2027-01-03'::date))
+        Index Searches: 1
+        Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=15
+Planning Time: 0.275 ms
+Execution Time: 0.088 ms
+
+--- Hold lock query (FOR UPDATE, ordered by date)
+SELECT date FROM perf_inventory WHERE room_type_id=$1 AND date >= $2 AND date < $3 ORDER BY date FOR UPDATE
+LockRows  (cost=0.42..16.52 rows=3 width=10) (actual time=0.024..0.030 rows=3.00 loops=1)
+  Buffers: shared hit=9
+  ->  Index Scan using perf_inventory_pkey on perf_inventory  (cost=0.42..16.49 rows=3 width=10) (actual time=0.014..0.017 rows=3.00 loops=1)
+        Index Cond: ((room_type_id = '70e22112-92a8-4526-b5e6-9f9faefbd064'::uuid) AND (date >= '2026-12-31'::date) AND (date < '2027-01-03'::date))
+        Index Searches: 1
+        Buffers: shared hit=6
+Planning:
+  Buffers: shared hit=5
+Planning Time: 0.186 ms
+Execution Time: 0.051 ms
+
+--- Guarded decrement (the UPDATE that enforces capacity)
+UPDATE perf_inventory SET held_units = held_units + 1 WHERE room_type_id=$1 AND date >= $2 AND date < $3 AND total_units - held_units - booked_units >= 1
+Update on perf_inventory  (cost=4.46..16.33 rows=0 width=0) (actual time=0.246..0.246 rows=0.00 loops=1)
+  Buffers: shared hit=37
+  ->  Bitmap Heap Scan on perf_inventory  (cost=4.46..16.33 rows=1 width=10) (actual time=0.045..0.051 rows=3.00 loops=1)
+        Recheck Cond: ((room_type_id = '70e22112-92a8-4526-b5e6-9f9faefbd064'::uuid) AND (date >= '2026-12-31'::date) AND (date < '2027-01-03'::date))
+        Filter: (((total_units - held_units) - booked_units) >= 1)
+        Heap Blocks: exact=3
+        Buffers: shared hit=6
+        ->  Bitmap Index Scan on perf_inventory_pkey  (cost=0.00..4.46 rows=3 width=0) (actual time=0.029..0.029 rows=3.00 loops=1)
+              Index Cond: ((room_type_id = '70e22112-92a8-4526-b5e6-9f9faefbd064'::uuid) AND (date >= '2026-12-31'::date) AND (date < '2027-01-03'::date))
+              Index Searches: 1
+              Buffers: shared hit=3
+Planning Time: 0.121 ms
+Execution Time: 0.469 ms
+
+--- Traveler booking list (index reservations_user_idx)
+SELECT * FROM reservations WHERE user_id=(SELECT id FROM users LIMIT 1) ORDER BY created_at DESC LIMIT 20
+Limit  (cost=9.54..9.55 rows=2 width=860) (actual time=0.259..0.261 rows=0.00 loops=1)
+  Buffers: shared hit=7
+  InitPlan 1
+    ->  Limit  (cost=0.00..0.03 rows=1 width=16) (actual time=0.189..0.190 rows=1.00 loops=1)
+          Buffers: shared hit=2
+          ->  Seq Scan on users  (cost=0.00..17.46 rows=546 width=16) (actual time=0.188..0.188 rows=1.00 loops=1)
+                Buffers: shared hit=2
+  ->  Sort  (cost=9.51..9.51 rows=2 width=860) (actual time=0.258..0.258 rows=0.00 loops=1)
+        Sort Key: reservations.created_at DESC
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=7
+        ->  Bitmap Heap Scan on reservations  (cost=4.16..9.50 rows=2 width=860) (actual time=0.227..0.227 rows=0.00 loops=1)
+              Recheck Cond: (user_id = (InitPlan 1).col1)
+              Buffers: shared hit=4
+              ->  Bitmap Index Scan on reservations_user_idx  (cost=0.00..4.16 rows=2 width=0) (actual time=0.200..0.200 rows=0.00 loops=1)
+                    Index Cond: (user_id = (InitPlan 1).col1)
+                    Index Searches: 1
+                    Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=196
+Planning Time: 9.754 ms
+Execution Time: 0.406 ms
+
+--- Expired-hold sweep (partial index holds_active_expiry_idx)
+SELECT id FROM inventory_holds WHERE status='active' AND expires_at < now() ORDER BY expires_at LIMIT 100
+Limit  (cost=0.15..8.17 rows=1 width=24) (actual time=0.013..0.013 rows=0.00 loops=1)
+  Buffers: shared hit=1
+  ->  Index Scan using holds_active_expiry_idx on inventory_holds  (cost=0.15..8.17 rows=1 width=24) (actual time=0.012..0.012 rows=0.00 loops=1)
+        Index Cond: (expires_at < now())
+        Index Searches: 1
+        Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=61
+Planning Time: 4.752 ms
+Execution Time: 0.033 ms
+
+--- Job claim (partial index jobs_runnable_idx)
+SELECT id FROM jobs WHERE status IN ('queued','failed') AND run_at <= now() ORDER BY run_at, id LIMIT 1
+Limit  (cost=4.17..4.20 rows=1 width=16) (actual time=0.033..0.034 rows=0.00 loops=1)
+  Buffers: shared hit=7
+  ->  Incremental Sort  (cost=4.17..4.22 rows=2 width=16) (actual time=0.032..0.033 rows=0.00 loops=1)
+        Sort Key: run_at, id
+        Presorted Key: run_at
+        Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+        Buffers: shared hit=7
+        ->  Index Scan using jobs_runnable_idx on jobs  (cost=0.15..4.17 rows=1 width=16) (actual time=0.003..0.003 rows=0.00 loops=1)
+              Index Cond: (run_at <= now())
+              Index Searches: 1
+              Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=144
+Planning Time: 3.781 ms
+Execution Time: 0.055 ms
+
+NOTE: the last three run against the live dev DB which is small, so the planner may legitimately choose sequential scans; the first three demonstrate index use at realistic scale.

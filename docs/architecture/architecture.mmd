@@ -1,0 +1,36 @@
+flowchart LR
+  subgraph Browser
+    UI["Next.js 15 App Router<br/>React 19 + TypeScript + Tailwind<br/>TanStack Query + zod"]
+  end
+  subgraph Edge["Edge (production overlay)"]
+    CADDY["Caddy reverse proxy<br/>HTTPS / HSTS"]
+  end
+  subgraph Core["Business API"]
+    API["Express 4 booking-api<br/>REST /api/v1 + OpenAPI<br/>JWT + RBAC + resource authz"]
+    WORKER["Worker process<br/>hold-expiry sweeper<br/>job queue consumer"]
+  end
+  subgraph Py["Python services (stateless)"]
+    PRICING["FastAPI pricing-service<br/>Decimal money, seasons,<br/>taxes, cancellation fees"]
+    SEARCH["FastAPI search-service<br/>availability aggregation,<br/>ranking, recommendations, analytics"]
+  end
+  subgraph Data["System of record"]
+    PG[("PostgreSQL<br/>inventory + holds + reservations<br/>payments + jobs + audit")]
+  end
+  subgraph Adapters["Integration adapters (MOCK / sandbox)"]
+    PAY["Payment sandbox<br/>signed webhooks"]
+    MAPS["Geocoding (mock)"]
+    MAIL["E-mail (mock)"]
+    INV["Hotel inventory provider (mock)"]
+  end
+  UI -->|HTTPS JSON| CADDY --> API
+  UI -.->|local dev: direct| API
+  API -->|SQL, row locks, tx| PG
+  WORKER -->|SELECT FOR UPDATE SKIP LOCKED| PG
+  API -->|"timeout + retry + circuit breaker"| PRICING
+  API -->|"availability rows + properties"| SEARCH
+  API --> PAY
+  PAY -. "signed webhook (HMAC)" .-> API
+  API --> MAPS
+  WORKER --> MAIL
+  WORKER --> PAY
+  WORKER --> INV

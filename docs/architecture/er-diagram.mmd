@@ -1,0 +1,84 @@
+erDiagram
+  USERS ||--o{ REFRESH_TOKENS : has
+  USERS ||--o{ PROPERTY_MANAGERS : manages
+  PROPERTIES ||--o{ PROPERTY_MANAGERS : "assigned to"
+  PROPERTIES ||--|| CANCELLATION_POLICIES : has
+  PROPERTIES ||--o{ ROOM_TYPES : offers
+  ROOM_TYPES ||--o{ RATE_PLANS : priced_by
+  RATE_PLANS ||--o{ SEASONAL_RULES : "seasonal multipliers"
+  ROOM_TYPES ||--o{ INVENTORY : "one row per night"
+  USERS ||--o{ INVENTORY_HOLDS : creates
+  ROOM_TYPES ||--o{ INVENTORY_HOLDS : holds
+  INVENTORY_HOLDS ||--o| RESERVATIONS : converted_into
+  USERS ||--o{ RESERVATIONS : books
+  PROPERTIES ||--o{ RESERVATIONS : hosts
+  RESERVATIONS ||--o{ RESERVATION_GUESTS : lists
+  RESERVATIONS ||--o{ RESERVATION_STATUS_HISTORY : "audit of states"
+  RESERVATIONS ||--o{ PAYMENTS : "paid by"
+  PAYMENTS ||--o| REFUNDS : refunded_by
+  PAYMENTS ||--o{ PAYMENT_EVENTS : provider_callbacks
+  USERS ||--o{ ITINERARY_ITEMS : plans
+  RESERVATIONS ||--o| ITINERARY_ITEMS : "stay item"
+  USERS ||--o{ NOTIFICATIONS : receives
+  RESERVATIONS ||--o{ SUPPORT_REQUESTS : "support for"
+  USERS {
+    uuid id PK
+    text email UK
+    text role "role enum"
+    text status
+  }
+  INVENTORY {
+    uuid room_type_id PK,FK
+    date date PK
+    int total_units
+    int held_units
+    int booked_units "CHECK no overbooking"
+  }
+  INVENTORY_HOLDS {
+    uuid id PK
+    date check_in
+    date check_out
+    int units
+    text status "hold status"
+    timestamptz expires_at
+    jsonb quote
+    text idempotency_key "UK per user"
+  }
+  RESERVATIONS {
+    uuid id PK
+    text reference UK
+    uuid hold_id UK
+    text status "state machine"
+    numeric total_amount
+    jsonb policy_snapshot
+  }
+  PAYMENTS {
+    uuid id PK
+    text provider_ref UK
+    text status
+    numeric amount
+    text idempotency_key "UK per reservation"
+  }
+  PAYMENT_EVENTS {
+    text provider_event_id "UK with provider"
+    jsonb payload
+    text outcome
+  }
+  JOBS {
+    bigint id PK
+    text type
+    text status "job status"
+    text dedupe_key UK
+  }
+  AUDIT_LOGS {
+    bigint id PK
+    text action
+    text entity_type
+    text request_id
+  }
+  PROVIDER_RECONCILIATION {
+    bigint id PK
+    text internal_state
+    text provider_state
+    bool mismatch
+  }

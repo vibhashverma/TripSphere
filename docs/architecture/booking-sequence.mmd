@@ -1,0 +1,34 @@
+sequenceDiagram
+  autonumber
+  actor T as Traveler (browser)
+  participant W as Next.js
+  participant A as Express API
+  participant P as Pricing (FastAPI)
+  participant D as PostgreSQL
+  participant S as Payment sandbox
+  participant K as Worker
+  T->>W: choose room + rate + dates
+  W->>A: POST /holds (Idempotency-Key)
+  A->>P: POST /v1/quote (timeout, retry, breaker)
+  P-->>A: exact decimal quote
+  A->>D: BEGIN, SELECT inventory FOR UPDATE (ordered by date)
+  A->>D: UPDATE held_units+=n WHERE free>=n (must hit every night)
+  alt any night lacks capacity
+    A->>D: ROLLBACK
+    A-->>W: 409 sold_out
+  else
+    A->>D: INSERT inventory_holds(expires_at=now()+10min), COMMIT
+    A-->>W: 201 hold + expiry
+  end
+  T->>W: guest details + sandbox token
+  W->>A: POST /reservations (holdId)
+  A->>D: INSERT reservation(payment_pending) UNIQUE(hold_id)
+  W->>A: POST /reservations/:id/payments (Idempotency-Key)
+  A->>D: INSERT payment(pending, amount from DB)
+  A->>S: charge(idempotencyKey = payment.id)
+  S-->>A: succeeded | failed | pending
+  A->>D: applyPaymentOutcome: lock hold, reservation, payment
+  Note over A,D: succeeded AND hold live: held→booked, reservation=confirmed,<br/>itinerary + notification job — ONE transaction
+  S-)A: signed webhook (duplicate-safe via UNIQUE event id)
+  K->>D: sweep expired holds, run jobs (email, refunds, reconcile)
+  A-->>W: 200 reservation (confirmed)

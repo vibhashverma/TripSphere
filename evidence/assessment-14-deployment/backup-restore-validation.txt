@@ -1,0 +1,6 @@
+backup written: C:\Users\hp\Desktop\TripSphere\backups\tripsphere-20261201-184104.dump (112 KB)
+NOTICE:  database "tripsphere_restore_check" does not exist, skipping
+dump:     tripsphere-20261201-184104.dump
+live:     276,7,0,3737,170 (users,properties,reservations,inventory,audit)
+restored: 276,7,0,3737,170
+RESTORE VALIDATION: PASS

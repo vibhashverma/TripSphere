@@ -1,0 +1,17 @@
+TripSphere performance evidence — generated 2026-12-01T13:11:21.930Z
+Machine: win32 node v22.23.3; API http://127.0.0.1:4000/api/v1; PostgreSQL local; synthetic data. Numbers are indicative for this laptop, not a capacity claim.
+
+== HTTP latency (real network calls to the running API) ==
+GET /properties (search + availability + ranking via FastAPI): {"n":200,"conc":10,"wall_s":1.67,"rps":119.9,"p50_ms":64.2,"p95_ms":235.8,"max_ms":544.9,"codes":{"200":200}}
+GET /properties/:slug (details + 6 exact decimal quotes via pricing service): {"n":100,"conc":5,"wall_s":2.94,"rps":34,"p50_ms":134.5,"p95_ms":341.5,"max_ms":419.7,"codes":{"200":100}}
+GET /properties/:slug/availability (31 days): {"n":200,"conc":10,"wall_s":0.44,"rps":459.1,"p50_ms":20.9,"p95_ms":26.8,"max_ms":29.3,"codes":{"200":200}}
+
+== Booking write path ==
+POST /holds (distinct users, spread over 20 start dates, capacity ample): {"n":150,"conc":15,"wall_s":1.17,"rps":128.5,"p50_ms":110.6,"p95_ms":159,"max_ms":194.7,"codes":{"201":150}}
+
+CONTENTION BENCHMARK — 120 concurrent users, same 3 nights, room with exactly 20 units
+result codes: {"201":20,"409":100}
+wall time: 1034 ms (116 requests/s)
+middle night row: {"total_units":20,"held_units":20,"booked_units":0}
+rows with held_units > total_units: 0
+VERDICT: PASS — exactly 20 holds granted, 100 rejected with 409, no overbooking

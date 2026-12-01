@@ -1,0 +1,9 @@
+TripSphere performance evidence — generated 2026-12-01T13:11:21.930Z
+Machine: win32 node v22.23.3; API http://127.0.0.1:4000/api/v1; PostgreSQL local; synthetic data. Numbers are indicative for this laptop, not a capacity claim.
+
+CONTENTION BENCHMARK — 120 concurrent users, same 3 nights, room with exactly 20 units
+result codes: {"201":20,"409":100}
+wall time: 1034 ms (116 requests/s)
+middle night row: {"total_units":20,"held_units":20,"booked_units":0}
+rows with held_units > total_units: 0
+VERDICT: PASS — exactly 20 holds granted, 100 rejected with 409, no overbooking
