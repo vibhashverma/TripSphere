@@ -1,0 +1,13 @@
+*   a571d9d (HEAD -> main, tag: v1.0.0) Merge branch 'docs/final-status' into main
+|\  
+| * 4136ab4 (docs/final-status) docs(status): record final verification status
+|/  
+* 8c1c3bc docs: architecture, security, testing, deployment, incidents, evidence
+* 4e36fa7 docs: diagrams, perf and backup evidence
+* 365d469 fix: stale inventory on read paths, payment amount verification; test: incident simulations
+* 71c5f13 ci: GitHub Actions, Docker, compose, API docs generation
+* c66fa4e feat(web): traveler, manager, support and admin portals with Playwright E2E
+* 3dd2cca test: consistency, security, integration suites; fix refresh-token reuse revocation
+* 463c721 fix(booking): restore consistency engine module
+* 6ec5331 chore: scaffold monorepo, schema, pricing/search services, booking API core
+v1.0.0          TripSphere 1.0.0 — assessment submission (see FINAL_PROJECT_REPORT.md)

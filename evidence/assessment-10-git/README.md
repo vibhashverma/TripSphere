@@ -13,6 +13,6 @@ Semantic commits, main + feature-branch merge, annotated tag, CODEOWNERS, PR tem
 - **No GitHub remote: PRs, protection, issues not demonstrated**
 
 ## Evidence inventory (files that exist in this folder)
-- _none generated for this assessment_
+- `git-log.txt` (886 bytes)
 
 All evidence is produced by running the code/tests in this repository (see `reports/testing/`). Nothing here is hand-fabricated.
