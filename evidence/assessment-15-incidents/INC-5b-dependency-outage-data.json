@@ -9,8 +9,8 @@
     503,
     503
   ],
-  "breaker_fast_fail_ms": 327,
-  "elapsed_total_ms": 1963,
+  "breaker_fast_fail_ms": 341,
+  "elapsed_total_ms": 1964,
   "search_outage": {
     "status": 200,
     "degraded": true,

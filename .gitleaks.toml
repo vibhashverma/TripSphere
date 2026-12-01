@@ -1,0 +1,18 @@
+title = "TripSphere gitleaks config"
+[extend]
+useDefault = true
+[allowlist]
+description = "Synthetic placeholders / demo values (no real secrets in this repo)"
+paths = [
+  '''\.env\.example$''',
+  '''evidence/''',
+  '''reports/''',
+  '''docs/''',
+  '''package-lock\.json$''',
+]
+regexes = [
+  '''change-me[\w-]*''',
+  '''dev-[\w-]*secret[\w-]*''',
+  '''Passw0rd!demo''',
+  '''whsec_[\w-]*(dev|test|demo|sandbox)[\w-]*''',
+]

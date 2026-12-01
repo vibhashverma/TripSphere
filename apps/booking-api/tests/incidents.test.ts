@@ -37,10 +37,14 @@ describe('INC-1 double booking (two users, same last room, overlapping dates)', 
     await q('DROP TABLE IF EXISTS incident_inventory');
     await q('CREATE TABLE incident_inventory (date date PRIMARY KEY, total int NOT NULL, held int NOT NULL DEFAULT 0)');
     await q('INSERT INTO incident_inventory(date,total) VALUES ($1,1)', [day(10)]);
+    // Barrier makes the race deterministic: every request reads before any request writes (no timing dependence).
+    let arrived = 0; let release!: () => void;
+    const gate = new Promise<void>((res) => { release = res; });
     const naive = async () => {
       const r = await q('SELECT total - held AS free FROM incident_inventory WHERE date=$1', [day(10)]);
+      if (++arrived === 12) release();
+      await gate; // payment-provider / pricing call between check and write
       if (r.rows[0].free < 1) return false;
-      await sleep(250); // payment-provider call / pricing call between check and write (widens the race window deterministically)
       await q('UPDATE incident_inventory SET held = held + 1 WHERE date=$1', [day(10)]);
       return true;
     };
