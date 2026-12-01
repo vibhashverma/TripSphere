@@ -43,7 +43,7 @@ Self-estimates are **my own conservative estimates, not evaluator scores**, usin
 | 13 | API documentation | Completed and verified | 90 | some generic body schemas |
 | 14 | Production deployment | **Not completed — blocked** | 30 | not deployed |
 | 15 | Incident simulation | Completed and verified | 90 | INC-1 via reference algorithm |
-| | **Total** | | **1,159 / 1,500 (77%) — "Competent"** | |
+| | **Total** | | **1,169 / 1,500 (78%) — "Competent"** | |
 
 **Critical-failure check** (the brief says a high total cannot hide these): no known unresolved security or data-integrity failure; the inventory invariant is enforced by the database and tested. The weak scores come from unverified delivery items (Docker, CI, deployment, Git remote) and mocks, not from correctness defects.
 
