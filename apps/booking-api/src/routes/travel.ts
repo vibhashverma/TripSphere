@@ -52,6 +52,12 @@ travelRouter.post('/holds', authenticate, requirePerm('booking:create'), wrap(as
   const { hold, replayed } = await createHold(req.actor!, parse(holdSchema, req.body), idem, req.requestId);
   ok(res, { id: hold.id, status: hold.status, expiresAt: hold.expires_at, checkIn: hold.check_in, checkOut: hold.check_out, units: hold.units, total: hold.total_amount, currency: hold.currency.trim(), quote: hold.quote, replayed }, undefined, replayed ? 200 : 201);
 }));
+travelRouter.get('/holds/:id', authenticate, requirePerm('booking:create'), wrap(async (req, res) => {
+  const h = (await q(`SELECT h.*, (h.expires_at > now()) AS live, p.name AS property_name, p.slug, rt.name AS room_name, rp.name AS rate_plan_name
+    FROM inventory_holds h JOIN properties p ON p.id=h.property_id JOIN room_types rt ON rt.id=h.room_type_id JOIN rate_plans rp ON rp.id=h.rate_plan_id WHERE h.id=$1 AND h.user_id=$2`, [parse(uuid, req.params.id), req.actor!.id])).rows[0];
+  if (!h) throw notFound('Hold not found');
+  ok(res, { id: h.id, status: h.status === 'active' && !h.live ? 'expired' : h.status, expiresAt: h.expires_at, checkIn: h.check_in, checkOut: h.check_out, units: h.units, adults: h.adults, children: h.children, total: h.total_amount, currency: h.currency.trim(), quote: h.quote, property: { name: h.property_name, slug: h.slug }, room: h.room_name, ratePlan: h.rate_plan_name });
+}));
 travelRouter.delete('/holds/:id', authenticate, requirePerm('booking:create'), wrap(async (req, res) => { await releaseHoldByUser(req.actor!, parse(uuid, req.params.id)); ok(res, { released: true }); }));
 
 travelRouter.post('/reservations', authenticate, requirePerm('booking:create'), wrap(async (req, res) => {

@@ -21,7 +21,7 @@ export async function reservationViews(rows: any[], viewer: Actor) {
     const isOwner = viewer.id === r.user_id;
     const showFullPII = isOwner || viewer.role === 'admin' || viewer.role === 'property_manager';
     return {
-      id: r.id, reference: r.reference, status: r.status, checkIn: r.check_in, checkOut: r.check_out, units: r.units, adults: r.adults, children: r.children,
+      id: r.id, holdId: r.hold_id, reference: r.reference, status: r.status, checkIn: r.check_in, checkOut: r.check_out, units: r.units, adults: r.adults, children: r.children,
       total: r.total_amount, tax: r.tax_amount, currency: r.currency.trim(), quote: r.quote,
       cancellationPolicy: r.policy_snapshot, cancelledAt: r.cancelled_at, cancellationFee: r.cancellation_fee, refundAmount: r.refund_amount, createdAt: r.created_at,
       property: { id: r.property_id, name: n.property_name, city: n.city, country: n.country, timezone: n.timezone }, room: n.room_name, ratePlan: n.rate_plan_name,
