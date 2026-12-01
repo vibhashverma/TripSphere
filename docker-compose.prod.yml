@@ -1,0 +1,24 @@
+# Production-like overlay: HTTPS reverse proxy (Caddy, automatic certificates); only 80/443 are published.
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# STATUS: not verified (no Docker on the author's machine, no public host/domain available).
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web, api]
+    networks: [internal]
+  api:
+    ports: !reset []
+  web:
+    ports: !reset []
+volumes:
+  caddy_data: {}
+  caddy_config: {}

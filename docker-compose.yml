@@ -1,0 +1,114 @@
+# TripSphere full stack.  Usage:  cp .env.example .env  (set the required secrets)  &&  docker compose up -d --build
+# Secrets come from .env (never committed). Postgres is NOT published to the host.
+# STATUS: written to be correct but NOT verified here (Docker is not installed on the author's machine). See reports/final-assessment.
+name: tripsphere
+
+x-api-env: &api-env
+  NODE_ENV: ${NODE_ENV:-production}
+  DATABASE_URL: postgres://tripsphere:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/tripsphere
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET}
+  JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set JWT_REFRESH_SECRET}
+  PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:?set PAYMENT_WEBHOOK_SECRET}
+  PRICING_SERVICE_URL: http://pricing:8000
+  SEARCH_SERVICE_URL: http://search:8000
+  WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+  HOLD_TTL_SECONDS: ${HOLD_TTL_SECONDS:-600}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tripsphere
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: tripsphere
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tripsphere -d tripsphere"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+    networks: [internal]
+
+  redis: # Provisioned for future caching. The current code does NOT use Redis (jobs run on Postgres). Enable with --profile redis
+    image: redis:7-alpine
+    profiles: [redis]
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 128m
+    networks: [internal]
+
+  migrate: # one-shot: applies SQL migrations; demo seed only when SEED_DEMO=1
+    build: { context: ., dockerfile: apps/booking-api/Dockerfile }
+    environment:
+      <<: *api-env
+      SEED_DEMO: ${SEED_DEMO:-0}
+    command: ["sh", "-c", "node_modules/.bin/tsx apps/booking-api/src/migrate.ts && if [ \"$$SEED_DEMO\" = 1 ]; then node_modules/.bin/tsx apps/booking-api/src/seed.ts; fi"]
+    depends_on: { postgres: { condition: service_healthy } }
+    restart: "no"
+    networks: [internal]
+
+  pricing:
+    build: { context: apps/pricing-service }
+    restart: unless-stopped
+    mem_limit: 256m
+    networks: [internal]
+
+  search:
+    build: { context: apps/search-service }
+    restart: unless-stopped
+    mem_limit: 256m
+    networks: [internal]
+
+  api:
+    build: { context: ., dockerfile: apps/booking-api/Dockerfile }
+    restart: unless-stopped
+    environment: *api-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      pricing: { condition: service_healthy }
+      search: { condition: service_healthy }
+    ports: ["${API_PORT:-4000}:4000"]
+    mem_limit: 512m
+    stop_grace_period: 15s
+    networks: [internal]
+
+  worker:
+    build: { context: ., dockerfile: apps/booking-api/Dockerfile }
+    restart: unless-stopped
+    command: ["node_modules/.bin/tsx", "apps/worker/src/worker.ts"]
+    environment: *api-env
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f worker.ts > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    mem_limit: 384m
+    stop_grace_period: 15s
+    networks: [internal]
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args: { NEXT_PUBLIC_API_URL: "${NEXT_PUBLIC_API_URL:-http://localhost:4000/api/v1}" }
+    restart: unless-stopped
+    depends_on: { api: { condition: service_healthy } }
+    ports: ["${WEB_PORT:-3000}:3000"]
+    mem_limit: 384m
+    networks: [internal]
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+networks:
+  internal: {}

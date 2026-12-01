@@ -1,0 +1,75 @@
+name: Release
+# Tag vX.Y.Z -> build + push images -> deploy to STAGING (automatic) -> PRODUCTION (manual approval via the `production` environment's required reviewers).
+on:
+  push: { tags: ["v*.*.*"] }
+
+permissions: { contents: write, packages: write }
+
+env: { REGISTRY: ghcr.io, OWNER: "${{ github.repository_owner }}" }
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { name: booking-api, context: ., file: apps/booking-api/Dockerfile }
+          - { name: web, context: ., file: apps/web/Dockerfile }
+          - { name: pricing-service, context: apps/pricing-service, file: apps/pricing-service/Dockerfile }
+          - { name: search-service, context: apps/search-service, file: apps/search-service/Dockerfile }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with: { registry: "${{ env.REGISTRY }}", username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.OWNER }}/tripsphere-${{ matrix.name }}:${{ github.ref_name }}
+          build-args: NEXT_PUBLIC_API_URL=${{ vars.STAGING_API_URL }}
+
+  staging:
+    needs: publish
+    runs-on: ubuntu-latest
+    environment: { name: staging, url: "${{ vars.STAGING_URL }}" }
+    if: ${{ vars.STAGING_HOST != '' }}    # skipped until a staging host is configured
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy over SSH (docker compose pull/up)
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ vars.STAGING_HOST }}
+          username: ${{ secrets.STAGING_SSH_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          script: |
+            cd /opt/tripsphere && git fetch --tags && git checkout ${{ github.ref_name }}
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+      - name: Smoke test
+        run: |
+          curl -fsS "${{ vars.STAGING_API_URL }}/../../ready" || curl -fsS "${{ vars.STAGING_URL }}"
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: { name: production, url: "${{ vars.PRODUCTION_URL }}" }   # configure required reviewers = release approval
+    if: ${{ vars.PRODUCTION_HOST != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ vars.PRODUCTION_HOST }}
+          username: ${{ secrets.PRODUCTION_SSH_USER }}
+          key: ${{ secrets.PRODUCTION_SSH_KEY }}
+          script: |
+            cd /opt/tripsphere && git fetch --tags && git checkout ${{ github.ref_name }}
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: softprops/action-gh-release@v2
+        with: { generate_release_notes: true }

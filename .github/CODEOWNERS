@@ -1,0 +1,7 @@
+# Booking-state, inventory and payment logic requires an owner review (enable "Require review from Code Owners" in branch protection).
+/apps/booking-api/src/modules/booking.ts      @tripsphere/booking-core
+/apps/booking-api/src/integrations/           @tripsphere/booking-core
+/database/migrations/                         @tripsphere/booking-core
+/apps/booking-api/tests/consistency.test.ts   @tripsphere/booking-core
+/.github/                                     @tripsphere/maintainers
+/docs/security/                               @tripsphere/maintainers
