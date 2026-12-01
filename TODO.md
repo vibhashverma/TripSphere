@@ -8,3 +8,4 @@
 - [ ] Custom accessible date-range picker; interactive map
 - [ ] Freeze-clock timezone tests at API level; load test beyond scripts/perf.ts
 - [ ] Longer (8–15 min) narrated demo video
+
