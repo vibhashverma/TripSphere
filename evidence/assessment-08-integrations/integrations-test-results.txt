@@ -1,0 +1,30 @@
+
+> @tripsphere/booking-api@1.0.0 test
+> vitest run integrations --reporter=verbose
+
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mc:/Users/hp/Desktop/TripSphere/apps/booking-api[39m
+
+ [32m✓[39m tests/integrations.test.ts[2m > [22mwebhook signature primitive[2m > [22mverifies valid, rejects tampered/stale/garbage
+ [32m✓[39m tests/integrations.test.ts[2m > [22mpayment provider failure modes[2m > [22mambiguous timeout: no blind retry, reconcile job resolves the real outcome, exactly one provider charge[33m 375[2mms[22m[39m
+ [32m✓[39m tests/integrations.test.ts[2m > [22mpayment provider failure modes[2m > [22mprovider outage: 503, payment recorded as failed, nothing confirmed, retry works after recovery
+ [32m✓[39m tests/integrations.test.ts[2m > [22mpayment provider failure modes[2m > [22mreconciliation applies provider truth when the webhook never arrived
+ [32m✓[39m tests/integrations.test.ts[2m > [22mpayment provider failure modes[2m > [22minventory provider drift is detected and recorded (not silently overwritten)
+ [32m✓[39m tests/integrations.test.ts[2m > [22mcancellation & refund failure handling (incident: cancellation failure)[2m > [22mrefund provider outage: booking is cancelled and inventory released immediately, refund retries, then dead-letters to refund_failed; admin recovery succeeds
+ [32m✓[39m tests/integrations.test.ts[2m > [22mcancellation & refund failure handling (incident: cancellation failure)[2m > [22mrefund job is idempotent: running it twice refunds once
+ [32m✓[39m tests/integrations.test.ts[2m > [22mcancellation & refund failure handling (incident: cancellation failure)[2m > [22mpricing outage during cancel fails closed: 503 and NO state or inventory change[33m 424[2mms[22m[39m
+ [32m✓[39m tests/integrations.test.ts[2m > [22mdependency outages & degradation[2m > [22mpricing outage blocks new holds (never sells without a price) and the circuit breaker opens[33m 1672[2mms[22m[39m
+ [32m✓[39m tests/integrations.test.ts[2m > [22mdependency outages & degradation[2m > [22msearch outage serves degraded (unranked) but correct availability[33m 332[2mms[22m[39m
+ [32m✓[39m tests/integrations.test.ts[2m > [22mdependency outages & degradation[2m > [22memail outage: notification delivery retries then succeeds; booking is unaffected
+ [32m✓[39m tests/integrations.test.ts[2m > [22mmanager & admin features[2m > [22mmanager creates property (geocoded by mock), room, inventory, rate plan, season; traveler can then find and quote it
+ [32m✓[39m tests/integrations.test.ts[2m > [22mmanager & admin features[2m > [22mmanager dashboard and admin analytics return aggregate numbers
+ [32m✓[39m tests/integrations.test.ts[2m > [22mmanager & admin features[2m > [22madmin audit log records privileged actions with request ids
+ [32m✓[39m tests/integrations.test.ts[2m > [22mmanager & admin features[2m > [22msupport requests: create, list, update
+ [32m✓[39m tests/integrations.test.ts[2m > [22mmanager & admin features[2m > [22msystem status, health, readiness and metrics endpoints work
+ [32m✓[39m tests/integrations.test.ts[2m > [22mmanager & admin features[2m > [22mdestinations & similar-property recommendations
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m17 passed[39m[22m[90m (17)[39m
+[2m   Start at [22m 18:45:23
+[2m   Duration [22m 8.41s[2m (transform 581ms, setup 0ms, collect 1.70s, tests 5.53s, environment 0ms, prepare 252ms)[22m
+

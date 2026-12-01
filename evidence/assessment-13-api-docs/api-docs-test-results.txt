@@ -1,0 +1,19 @@
+
+> @tripsphere/booking-api@1.0.0 test
+> vitest run api-docs --reporter=verbose
+
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mc:/Users/hp/Desktop/TripSphere/apps/booking-api[39m
+
+ [32m✓[39m tests/api-docs.test.ts[2m > [22mOpenAPI / Postman vs implementation[2m > [22mevery implemented route is documented
+ [32m✓[39m tests/api-docs.test.ts[2m > [22mOpenAPI / Postman vs implementation[2m > [22mevery documented route is implemented
+ [32m✓[39m tests/api-docs.test.ts[2m > [22mOpenAPI / Postman vs implementation[2m > [22mcommitted openapi.yaml is up to date with the endpoint table and is valid YAML/OpenAPI-shaped
+ [32m✓[39m tests/api-docs.test.ts[2m > [22mOpenAPI / Postman vs implementation[2m > [22mPostman collection covers every operation
+ [32m✓[39m tests/api-docs.test.ts[2m > [22mOpenAPI / Postman vs implementation[2m > [22mthe running API serves the spec and Swagger UI[33m 1089[2mms[22m[39m
+ [32m✓[39m tests/api-docs.test.ts[2m > [22mOpenAPI / Postman vs implementation[2m > [22mdocumented error contract is what the API returns
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 18:45:34
+[2m   Duration [22m 4.23s[2m (transform 620ms, setup 0ms, collect 2.02s, tests 1.32s, environment 0ms, prepare 209ms)[22m
+

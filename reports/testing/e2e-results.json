@@ -2,15 +2,15 @@
   "config": {
     "argv": [
       "C:\\Program Files\\nodejs\\node.exe",
-      "c:\\Users\\hp\\Desktop\\TripSphere\\node_modules\\@playwright\\test\\cli.js",
+      "C:\\Users\\hp\\Desktop\\TripSphere\\node_modules\\@playwright\\test\\cli.js",
       "test"
     ],
-    "configFile": "c:\\Users\\hp\\Desktop\\TripSphere\\apps\\web\\playwright.config.ts",
-    "rootDir": "c:/Users/hp/Desktop/TripSphere/apps/web/e2e",
+    "configFile": "C:\\Users\\hp\\Desktop\\TripSphere\\apps\\web\\playwright.config.ts",
+    "rootDir": "C:/Users/hp/Desktop/TripSphere/apps/web/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
-    "globalSetup": "c:\\Users\\hp\\Desktop\\TripSphere\\apps\\web\\e2e\\global-setup.ts",
+    "globalSetup": "C:\\Users\\hp\\Desktop\\TripSphere\\apps\\web\\e2e\\global-setup.ts",
     "globalTeardown": null,
     "globalTimeout": 0,
     "grep": {},
@@ -22,7 +22,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "c:/Users/hp/Desktop/TripSphere/apps/web/test-results",
+        "outputDir": "C:/Users/hp/Desktop/TripSphere/apps/web/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -30,7 +30,7 @@
         },
         "id": "chromium",
         "name": "chromium",
-        "testDir": "c:/Users/hp/Desktop/TripSphere/apps/web/e2e",
+        "testDir": "C:/Users/hp/Desktop/TripSphere/apps/web/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -42,15 +42,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "c:\\Users\\hp\\Desktop\\TripSphere\\apps\\web\\test-results",
+        "outputDir": "C:\\Users\\hp\\Desktop\\TripSphere\\apps\\web\\test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
         "name": "chromium",
-        "testDir": "c:\\Users\\hp\\Desktop\\TripSphere\\apps\\web\\e2e",
-        "snapshotDir": "c:\\Users\\hp\\Desktop\\TripSphere\\apps\\web\\e2e",
+        "testDir": "C:\\Users\\hp\\Desktop\\TripSphere\\apps\\web\\e2e",
+        "snapshotDir": "C:\\Users\\hp\\Desktop\\TripSphere\\apps\\web\\e2e",
         "testIgnore": [],
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 90000,
@@ -117,12 +117,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 9564,
+                  "duration": 21577,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T12:54:59.086Z",
+                  "startTime": "2026-12-01T13:16:03.609Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -151,12 +151,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7170,
+                  "duration": 10488,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T12:55:08.879Z",
+                  "startTime": "2026-12-01T13:16:25.481Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -185,12 +185,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 5001,
+                  "duration": 5176,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T12:55:16.093Z",
+                  "startTime": "2026-12-01T13:16:36.006Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -219,12 +219,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8666,
+                  "duration": 12233,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T12:55:21.139Z",
+                  "startTime": "2026-12-01T13:16:41.224Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -253,12 +253,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4176,
+                  "duration": 9636,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T12:55:29.845Z",
+                  "startTime": "2026-12-01T13:16:53.504Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -295,12 +295,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 33086,
+                  "duration": 52630,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T12:55:34.074Z",
+                  "startTime": "2026-12-01T13:17:03.207Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -329,12 +329,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7956,
+                  "duration": 7911,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T12:56:07.275Z",
+                  "startTime": "2026-12-01T13:17:55.875Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -363,12 +363,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2427,
+                  "duration": 2683,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-01T12:56:15.271Z",
+                  "startTime": "2026-12-01T13:18:03.831Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -386,8 +386,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-01T12:54:53.115Z",
-    "duration": 85095.719,
+    "startTime": "2026-12-01T13:15:57.863Z",
+    "duration": 129240.63,
     "expected": 8,
     "skipped": 0,
     "unexpected": 0,

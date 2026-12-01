@@ -1,0 +1,116 @@
+
+> @tripsphere/booking-api@1.0.0 test
+> vitest run --reporter=verbose
+
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mc:/Users/hp/Desktop/TripSphere/apps/booking-api[39m
+
+ [32m✓[39m tests/security.test.ts[2m > [22mauthentication[2m > [22mrejects unauthenticated access to protected routes
+ [32m✓[39m tests/security.test.ts[2m > [22mauthentication[2m > [22mrejects tampered, wrong-secret and expired tokens
+ [32m✓[39m tests/security.test.ts[2m > [22mauthentication[2m > [22mrole claim in the token is not trusted: DB role wins
+ [32m✓[39m tests/security.test.ts[2m > [22mauthentication[2m > [22mregistration cannot choose a role; weak passwords and duplicate emails are rejected[33m 321[2mms[22m[39m
+ [32m✓[39m tests/security.test.ts[2m > [22mauthentication[2m > [22mlogin errors are uniform (no user enumeration) and never reveal the hash[33m 303[2mms[22m[39m
+ [32m✓[39m tests/security.test.ts[2m > [22mauthentication[2m > [22mrefresh tokens rotate; reuse of a rotated token revokes the whole family
+ [32m✓[39m tests/security.test.ts[2m > [22mauthentication[2m > [22mlogout revokes the refresh token
+ [32m✓[39m tests/security.test.ts[2m > [22mauthentication[2m > [22msuspending a user invalidates their existing access token immediately
+ [32m✓[39m tests/security.test.ts[2m > [22mauthentication[2m > [22mprofile update cannot touch role/email
+ [32m✓[39m tests/security.test.ts[2m > [22mbooking ownership (cross-user access)[2m > [22manother traveler cannot read, cancel, pay or look up my booking (404, not 403: no existence oracle)
+ [32m✓[39m tests/security.test.ts[2m > [22mbooking ownership (cross-user access)[2m > [22mtraveler lists never include other users' bookings
+ [32m✓[39m tests/security.test.ts[2m > [22mbooking ownership (cross-user access)[2m > [22mcannot reserve against, or release, someone else's hold
+ [32m✓[39m tests/security.test.ts[2m > [22mbooking ownership (cross-user access)[2m > [22mcannot read another user's itinerary/notifications (scoped by token, no id parameter to tamper with)
+ [32m✓[39m tests/security.test.ts[2m > [22mbooking ownership (cross-user access)[2m > [22mmalformed reference/ids are rejected before touching the DB
+ [32m✓[39m tests/security.test.ts[2m > [22mrole & resource-level permissions[2m > [22mtravelers cannot use manager, support or admin APIs
+ [32m✓[39m tests/security.test.ts[2m > [22mrole & resource-level permissions[2m > [22mproperty managers cannot use admin or support APIs; support cannot use manager/admin APIs
+ [32m✓[39m tests/security.test.ts[2m > [22mrole & resource-level permissions[2m > [22mmanager B cannot read or change manager A's property inventory, rates, rooms or reservations
+ [32m✓[39m tests/security.test.ts[2m > [22mrole & resource-level permissions[2m > [22mmanager A can manage own property; sees guest data for own reservations only
+ [32m✓[39m tests/security.test.ts[2m > [22mrole & resource-level permissions[2m > [22mmanager cannot lower inventory below held/booked units or edit the past
+ [32m✓[39m tests/security.test.ts[2m > [22mrole & resource-level permissions[2m > [22mprivilege changes: only admins; admins cannot demote themselves; manager assignment requires the manager role
+ [32m✓[39m tests/security.test.ts[2m > [22msupport agent: controlled access to traveler data[2m > [22mcan look up by reference but sees masked emails; lookups are audited
+ [32m✓[39m tests/security.test.ts[2m > [22msupport agent: controlled access to traveler data[2m > [22mlookup requires a reference or search term (no bulk dump)
+ [32m✓[39m tests/security.test.ts[2m > [22msupport agent: controlled access to traveler data[2m > [22msupport can cancel on behalf of a traveler and it is attributed in the audit trail
+ [32m✓[39m tests/security.test.ts[2m > [22msupport agent: controlled access to traveler data[2m > [22madmins see unmasked data; managers see their own guests unmasked
+ [32m✓[39m tests/security.test.ts[2m > [22mpayment status verification[2m > [22mclients cannot set payment/reservation status or amount through any endpoint
+ [32m✓[39m tests/security.test.ts[2m > [22mpayment status verification[2m > [22mwebhooks: missing, wrong, tampered and stale signatures are rejected and change nothing
+ [32m✓[39m tests/security.test.ts[2m > [22mpayment status verification[2m > [22mwebhook for an unknown payment is recorded, not applied
+ [32m✓[39m tests/security.test.ts[2m > [22mpayment status verification[2m > [22mmalformed signed payload is a 400 (no crash)
+ [32m✓[39m tests/security.test.ts[2m > [22mpayment status verification[2m > [22manother user cannot settle my sandbox payment
+ [32m✓[39m tests/security.test.ts[2m > [22minput hardening & safe errors[2m > [22mSQL-injection style input is treated as data
+ [32m✓[39m tests/security.test.ts[2m > [22minput hardening & safe errors[2m > [22moversized bodies are rejected; error bodies never expose internals
+ [32m✓[39m tests/security.test.ts[2m > [22minput hardening & safe errors[2m > [22msecurity headers are set and x-powered-by is hidden
+ [32m✓[39m tests/security.test.ts[2m > [22minput hardening & safe errors[2m > [22mmanager-supplied property fields are validated (strict schema, enum, ranges)
+ [32m✓[39m tests/consistency.test.ts[2m > [22mtwo users must not reserve the same room for overlapping dates[2m > [22m15 concurrent requests for the LAST unit: exactly one wins, rest get 409 sold_out[33m 786[2mms[22m[39m
+ [32m✓[39m tests/consistency.test.ts[2m > [22mtwo users must not reserve the same room for overlapping dates[2m > [22mconcurrent holds on overlapping-but-different ranges never exceed capacity on any night[33m 661[2mms[22m[39m
+ [32m✓[39m tests/consistency.test.ts[2m > [22mtwo users must not reserve the same room for overlapping dates[2m > [22moverlap detection: partial overlap blocked, back-to-back (checkout day == checkin day) allowed
+ [32m✓[39m tests/consistency.test.ts[2m > [22mtwo users must not reserve the same room for overlapping dates[2m > [22ma stay that is only partly available rolls back completely (no partial holds)
+ [32m✓[39m tests/consistency.test.ts[2m > [22mtwo users must not reserve the same room for overlapping dates[2m > [22mconfirmed bookings also block new holds (booked_units counted)
+ [32m✓[39m tests/consistency.test.ts[2m > [22mtwo users must not reserve the same room for overlapping dates[2m > [22mDB constraint is the last line of defence: raw overbooking UPDATE is rejected
+ [32m✓[39m tests/consistency.test.ts[2m > [22mexpired holds release inventory[2m > [22msweeper frees inventory, marks reservation hold_expired, and the room becomes bookable again
+ [32m✓[39m tests/consistency.test.ts[2m > [22mexpired holds release inventory[2m > [22mexpireHolds is idempotent and concurrency-safe (3 sweepers at once)
+ [32m✓[39m tests/consistency.test.ts[2m > [22mexpired holds release inventory[2m > [22mcannot create a reservation or pay on an expired hold
+ [32m✓[39m tests/consistency.test.ts[2m > [22mexpired holds release inventory[2m > [22muser can release a hold explicitly; double release is harmless
+ [32m✓[39m tests/consistency.test.ts[2m > [22mexpired holds release inventory[2m > [22mlimits active holds per user (inventory-denial protection)
+ [32m✓[39m tests/consistency.test.ts[2m > [22mpayment failure must not leave a confirmed booking[2m > [22mdeclined card -> payment_failed, never confirmed, hold kept for retry; retry succeeds
+ [32m✓[39m tests/consistency.test.ts[2m > [22mpayment failure must not leave a confirmed booking[2m > [22mthree failed attempts release the hold and inventory
+ [32m✓[39m tests/consistency.test.ts[2m > [22mpayment failure must not leave a confirmed booking[2m > [22mlate payment success after hold expiry is refunded, never confirmed
+ [32m✓[39m tests/consistency.test.ts[2m > [22mduplicate requests / callbacks / retries are safe[2m > [22msame Idempotency-Key on payment => one payment row, identical response
+ [32m✓[39m tests/consistency.test.ts[2m > [22mduplicate requests / callbacks / retries are safe[2m > [22mconcurrent payments with DIFFERENT keys on one reservation never double-charge
+ [32m✓[39m tests/consistency.test.ts[2m > [22mduplicate requests / callbacks / retries are safe[2m > [22mduplicate webhook with the same event id is applied exactly once
+ [32m✓[39m tests/consistency.test.ts[2m > [22mduplicate requests / callbacks / retries are safe[2m > [22mconflicting duplicate (failed after succeeded) cannot flip a confirmed booking
+ [32m✓[39m tests/consistency.test.ts[2m > [22mduplicate requests / callbacks / retries are safe[2m > [22mconcurrent cancellations release inventory exactly once[33m 383[2mms[22m[39m
+ [32m✓[39m tests/consistency.test.ts[2m > [22mduplicate requests / callbacks / retries are safe[2m > [22mcancel on a pending reservation and pay on a cancelled one are rejected by the state machine
+ [32m✓[39m tests/consistency.test.ts[2m > [22mduplicate requests / callbacks / retries are safe[2m > [22mprocess restart safety: a job left "running" by a dead worker is reclaimed and completed
+ [32m✓[39m tests/consistency.test.ts[2m > [22mduplicate requests / callbacks / retries are safe[2m > [22msame Idempotency-Key on holds (5 concurrent) creates exactly one hold; reuse with different params is rejected
+ [32m✓[39m tests/incidents.test.ts[2m > [22mINC-1 double booking (two users, same last room, overlapping dates)[2m > [22mREPRODUCE the failure class with the naive check-then-write algorithm, then show the shipped engine prevents it[33m 1045[2mms[22m[39m
+ [32m✓[39m tests/incidents.test.ts[2m > [22mINC-1 double booking (two users, same last room, overlapping dates)[2m > [22mREGRESSION: the DB itself refuses an overbooking write even if application code regresses
+ [32m✓[39m tests/incidents.test.ts[2m > [22mINC-2 stale inventory (worker down: expired holds keep rooms "sold out")[2m > [22mREPRODUCE: expired hold + no sweeper => counters stale; FIX: read paths release expired holds
+ [32m✓[39m tests/incidents.test.ts[2m > [22mINC-2 stale inventory (worker down: expired holds keep rooms "sold out")[2m > [22mREGRESSION: search also sees the freed room
+ [32m✓[39m tests/incidents.test.ts[2m > [22mINC-3 payment mismatch[2m > [22mREPRODUCE (a): provider collected the wrong amount => booking NOT confirmed, refund queued, mismatch recorded
+ [32m✓[39m tests/incidents.test.ts[2m > [22mINC-3 payment mismatch[2m > [22mREPRODUCE (b): provider settled but the webhook was lost => reconciliation applies provider truth (no orphan charge)
+ [32m✓[39m tests/incidents.test.ts[2m > [22mINC-3 payment mismatch[2m > [22mREGRESSION: matching amount still confirms; malformed amount is rejected
+ [32m✓[39m tests/incidents.test.ts[2m > [22mINC-4 cancellation failure[2m > [22mREPRODUCE: refund provider down during cancel => cancel still succeeds, room released, refund retried then dead-lettered, recovered by admin[33m 585[2mms[22m[39m
+ [32m✓[39m tests/incidents.test.ts[2m > [22mINC-4 cancellation failure[2m > [22mREGRESSION: pricing outage during cancel fails closed (no partial state)[33m 470[2mms[22m[39m
+ [32m✓[39m tests/incidents.test.ts[2m > [22mINC-5 provider outage (payment, pricing, search)[2m > [22mREPRODUCE: payment provider down => safe 503, nothing confirmed or charged, recovery without manual repair
+ [32m✓[39m tests/incidents.test.ts[2m > [22mINC-5 provider outage (payment, pricing, search)[2m > [22mREPRODUCE: pricing outage => holds refused (never sell without a price) and the breaker fails fast; search outage => degraded results[33m 1971[2mms[22m[39m
+ [32m✓[39m tests/integrations.test.ts[2m > [22mwebhook signature primitive[2m > [22mverifies valid, rejects tampered/stale/garbage
+ [32m✓[39m tests/integrations.test.ts[2m > [22mpayment provider failure modes[2m > [22mambiguous timeout: no blind retry, reconcile job resolves the real outcome, exactly one provider charge[33m 426[2mms[22m[39m
+ [32m✓[39m tests/integrations.test.ts[2m > [22mpayment provider failure modes[2m > [22mprovider outage: 503, payment recorded as failed, nothing confirmed, retry works after recovery
+ [32m✓[39m tests/integrations.test.ts[2m > [22mpayment provider failure modes[2m > [22mreconciliation applies provider truth when the webhook never arrived
+ [32m✓[39m tests/integrations.test.ts[2m > [22mpayment provider failure modes[2m > [22minventory provider drift is detected and recorded (not silently overwritten)
+ [32m✓[39m tests/integrations.test.ts[2m > [22mcancellation & refund failure handling (incident: cancellation failure)[2m > [22mrefund provider outage: booking is cancelled and inventory released immediately, refund retries, then dead-letters to refund_failed; admin recovery succeeds[33m 306[2mms[22m[39m
+ [32m✓[39m tests/integrations.test.ts[2m > [22mcancellation & refund failure handling (incident: cancellation failure)[2m > [22mrefund job is idempotent: running it twice refunds once
+ [32m✓[39m tests/integrations.test.ts[2m > [22mcancellation & refund failure handling (incident: cancellation failure)[2m > [22mpricing outage during cancel fails closed: 503 and NO state or inventory change[33m 435[2mms[22m[39m
+ [32m✓[39m tests/integrations.test.ts[2m > [22mdependency outages & degradation[2m > [22mpricing outage blocks new holds (never sells without a price) and the circuit breaker opens[33m 1663[2mms[22m[39m
+ [32m✓[39m tests/integrations.test.ts[2m > [22mdependency outages & degradation[2m > [22msearch outage serves degraded (unranked) but correct availability[33m 350[2mms[22m[39m
+ [32m✓[39m tests/integrations.test.ts[2m > [22mdependency outages & degradation[2m > [22memail outage: notification delivery retries then succeeds; booking is unaffected
+ [32m✓[39m tests/integrations.test.ts[2m > [22mmanager & admin features[2m > [22mmanager creates property (geocoded by mock), room, inventory, rate plan, season; traveler can then find and quote it
+ [32m✓[39m tests/integrations.test.ts[2m > [22mmanager & admin features[2m > [22mmanager dashboard and admin analytics return aggregate numbers
+ [32m✓[39m tests/integrations.test.ts[2m > [22mmanager & admin features[2m > [22madmin audit log records privileged actions with request ids
+ [32m✓[39m tests/integrations.test.ts[2m > [22mmanager & admin features[2m > [22msupport requests: create, list, update
+ [32m✓[39m tests/integrations.test.ts[2m > [22mmanager & admin features[2m > [22msystem status, health, readiness and metrics endpoints work
+ [32m✓[39m tests/integrations.test.ts[2m > [22mmanager & admin features[2m > [22mdestinations & similar-property recommendations
+ [32m✓[39m tests/booking-flow.test.ts[2m > [22msearch & details (Assessment 01/02/06)[2m > [22mreturns ranked, available properties with pagination meta
+ [32m✓[39m tests/booking-flow.test.ts[2m > [22msearch & details (Assessment 01/02/06)[2m > [22mfilters by price, type and amenity; sorts by price
+ [32m✓[39m tests/booking-flow.test.ts[2m > [22msearch & details (Assessment 01/02/06)[2m > [22mrejects invalid search input safely
+ [32m✓[39m tests/booking-flow.test.ts[2m > [22msearch & details (Assessment 01/02/06)[2m > [22mdoes not show sold-out rooms as bookable[33m 320[2mms[22m[39m
+ [32m✓[39m tests/booking-flow.test.ts[2m > [22msearch & details (Assessment 01/02/06)[2m > [22mproperty detail gives exact decimal quote from the pricing service
+ [32m✓[39m tests/booking-flow.test.ts[2m > [22msearch & details (Assessment 01/02/06)[2m > [22m404 for unknown property
+ [32m✓[39m tests/booking-flow.test.ts[2m > [22mhappy path: hold -> reserve -> pay -> confirm -> itinerary -> cancel -> refund (Assessment 02/07)[2m > [22mruns the full lifecycle with consistent inventory[33m 613[2mms[22m[39m
+ [32m✓[39m tests/booking-flow.test.ts[2m > [22mhappy path: hold -> reserve -> pay -> confirm -> itinerary -> cancel -> refund (Assessment 02/07)[2m > [22mlate cancellation within the penalty window yields partial refund
+ [32m✓[39m tests/booking-flow.test.ts[2m > [22mhappy path: hold -> reserve -> pay -> confirm -> itinerary -> cancel -> refund (Assessment 02/07)[2m > [22mcancelling twice is idempotent and does not release inventory twice
+ [32m✓[39m tests/booking-flow.test.ts[2m > [22mhappy path: hold -> reserve -> pay -> confirm -> itinerary -> cancel -> refund (Assessment 02/07)[2m > [22mitinerary custom items: validate, create, list, delete; stays are protected
+ [32m✓[39m tests/booking-flow.test.ts[2m > [22mhappy path: hold -> reserve -> pay -> confirm -> itinerary -> cancel -> refund (Assessment 02/07)[2m > [22mbooking history supports scope filters and pagination
+ [32m✓[39m tests/booking-flow.test.ts[2m > [22minput validation on booking endpoints[2m > [22mrejects malformed holds
+ [32m✓[39m tests/booking-flow.test.ts[2m > [22minput validation on booking endpoints[2m > [22mpayment requires Idempotency-Key and rejects card numbers
+ [32m✓[39m tests/booking-flow.test.ts[2m > [22minput validation on booking endpoints[2m > [22merrors never leak stack traces or SQL
+ [32m✓[39m tests/api-docs.test.ts[2m > [22mOpenAPI / Postman vs implementation[2m > [22mevery implemented route is documented
+ [32m✓[39m tests/api-docs.test.ts[2m > [22mOpenAPI / Postman vs implementation[2m > [22mevery documented route is implemented
+ [32m✓[39m tests/api-docs.test.ts[2m > [22mOpenAPI / Postman vs implementation[2m > [22mcommitted openapi.yaml is up to date with the endpoint table and is valid YAML/OpenAPI-shaped
+ [32m✓[39m tests/api-docs.test.ts[2m > [22mOpenAPI / Postman vs implementation[2m > [22mPostman collection covers every operation
+ [32m✓[39m tests/api-docs.test.ts[2m > [22mOpenAPI / Postman vs implementation[2m > [22mthe running API serves the spec and Swagger UI[33m 941[2mms[22m[39m
+ [32m✓[39m tests/api-docs.test.ts[2m > [22mOpenAPI / Postman vs implementation[2m > [22mdocumented error contract is what the API returns
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m103 passed[39m[22m[90m (103)[39m
+[2m   Start at [22m 18:44:17
+[2m   Duration [22m 40.39s[2m (transform 816ms, setup 0ms, collect 8.82s, tests 27.32s, environment 3ms, prepare 1.41s)[22m
+

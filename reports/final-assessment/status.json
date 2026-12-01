@@ -1,0 +1,156 @@
+[
+  {
+    "folder": "assessment-01-frontend",
+    "n": "01",
+    "title": "Travel frontend",
+    "status": "Completed and verified",
+    "limitations": [
+      "Native date inputs (no custom range calendar)",
+      "No interactive map (OpenStreetMap link only)",
+      "Review counts are sample data; no review submission",
+      "Tokens in localStorage (D-11)"
+    ],
+    "selfEstimate": 88
+  },
+  {
+    "folder": "assessment-02-backend",
+    "n": "02",
+    "title": "Booking backend APIs",
+    "status": "Completed and verified",
+    "limitations": [
+      "Single region/process; in-memory rate limit"
+    ],
+    "selfEstimate": 90
+  },
+  {
+    "folder": "assessment-03-database",
+    "n": "03",
+    "title": "Reservation database",
+    "status": "Completed and verified",
+    "limitations": [
+      "Counter model has no per-room-number assignment (D-04)"
+    ],
+    "selfEstimate": 90
+  },
+  {
+    "folder": "assessment-04-security",
+    "n": "04",
+    "title": "Booking security",
+    "status": "Completed and verified",
+    "limitations": [
+      "HS256 shared secret; no MFA/CSP; tokens in localStorage"
+    ],
+    "selfEstimate": 88
+  },
+  {
+    "folder": "assessment-05-pricing",
+    "n": "05",
+    "title": "Python pricing engine",
+    "status": "Completed and verified",
+    "limitations": [
+      "Weekend/long-stay rules are global config, not per property"
+    ],
+    "selfEstimate": 90
+  },
+  {
+    "folder": "assessment-06-search",
+    "n": "06",
+    "title": "FastAPI search/recommendation",
+    "status": "Completed and verified",
+    "limitations": [
+      "Ranking uses an indicative price; not personalised; no ML"
+    ],
+    "selfEstimate": 87
+  },
+  {
+    "folder": "assessment-07-consistency",
+    "n": "07",
+    "title": "Reservation consistency engine",
+    "status": "Completed and verified",
+    "limitations": [
+      "Hot-room contention serializes (D-02)"
+    ],
+    "selfEstimate": 94
+  },
+  {
+    "folder": "assessment-08-integrations",
+    "n": "08",
+    "title": "Travel integrations",
+    "status": "Mocked (adapter architecture implemented and tested)",
+    "limitations": [
+      "**No real third-party provider is integrated**",
+      "Mock provider state lives in sandbox_* tables"
+    ],
+    "selfEstimate": 72
+  },
+  {
+    "folder": "assessment-09-docker",
+    "n": "09",
+    "title": "Docker travel stack",
+    "status": "Partially verified: no-Docker local run verified; Docker files NOT built or run",
+    "limitations": [
+      "**Docker is not installed on the author machine: images/compose never built or run**"
+    ],
+    "selfEstimate": 62
+  },
+  {
+    "folder": "assessment-10-git",
+    "n": "10",
+    "title": "Git collaboration",
+    "status": "Partially completed",
+    "limitations": [
+      "**No GitHub remote: PRs, protection, issues not demonstrated**"
+    ],
+    "selfEstimate": 55
+  },
+  {
+    "folder": "assessment-11-cicd",
+    "n": "11",
+    "title": "Travel CI/CD",
+    "status": "Implemented but not run",
+    "limitations": [
+      "**Never executed on GitHub Actions**; deploy jobs need host secrets"
+    ],
+    "selfEstimate": 55
+  },
+  {
+    "folder": "assessment-12-testing",
+    "n": "12",
+    "title": "Reservation testing",
+    "status": "Completed and verified",
+    "limitations": [
+      "Timezone boundary tested in pricing service, not with a frozen clock at API level"
+    ],
+    "selfEstimate": 88
+  },
+  {
+    "folder": "assessment-13-api-docs",
+    "n": "13",
+    "title": "Travel API documentation",
+    "status": "Completed and verified",
+    "limitations": [
+      "Some request bodies use generic schemas"
+    ],
+    "selfEstimate": 90
+  },
+  {
+    "folder": "assessment-14-deployment",
+    "n": "14",
+    "title": "Travel production deployment",
+    "status": "Not completed — blocked (no host, domain or credentials)",
+    "limitations": [
+      "**Not deployed. No HTTPS/domain/monitoring evidence**"
+    ],
+    "selfEstimate": 30
+  },
+  {
+    "folder": "assessment-15-incidents",
+    "n": "15",
+    "title": "Travel incident simulation",
+    "status": "Completed and verified",
+    "limitations": [
+      "INC-1 reproduced via a reference naive algorithm"
+    ],
+    "selfEstimate": 90
+  }
+]

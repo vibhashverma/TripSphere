@@ -1,0 +1,30 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-8.3.4, pluggy-1.5.0 -- C:\ProgramData\anaconda3\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\hp\Desktop\TripSphere\apps\pricing-service
+plugins: anyio-4.14.1
+collecting ... collected 15 items
+
+tests/test_pricing.py::test_basic_quote_exact_decimal PASSED             [  6%]
+tests/test_pricing.py::test_no_float_error_on_classic_case PASSED        [ 13%]
+tests/test_pricing.py::test_weekend_uplift_applies_fri_sat_only PASSED   [ 20%]
+tests/test_pricing.py::test_seasonal_highest_multiplier_wins PASSED      [ 26%]
+tests/test_pricing.py::test_occupancy_and_units PASSED                   [ 33%]
+tests/test_pricing.py::test_discounts_stack_and_long_stay PASSED         [ 40%]
+tests/test_pricing.py::test_discount_cap PASSED                          [ 46%]
+tests/test_pricing.py::test_zero_decimal_currency PASSED                 [ 53%]
+tests/test_pricing.py::test_invalid_inputs_rejected PASSED               [ 60%]
+tests/test_pricing.py::test_cancel_free PASSED                           [ 66%]
+tests/test_pricing.py::test_cancel_late_fee PASSED                       [ 73%]
+tests/test_pricing.py::test_cancel_noshow_and_nonrefundable PASSED       [ 80%]
+tests/test_pricing.py::test_cancel_timezone_boundary PASSED              [ 86%]
+tests/test_pricing.py::test_cancel_validation PASSED                     [ 93%]
+tests/test_pricing.py::test_health PASSED                                [100%]
+
+============================== warnings summary ===============================
+..\..\..\..\AppData\Roaming\Python\Python313\site-packages\fastapi\testclient.py:1
+  C:\Users\hp\AppData\Roaming\Python\Python313\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 15 passed, 1 warning in 1.95s ========================

@@ -5,12 +5,12 @@
     "message": "Payment provider is unavailable. You have not been charged; please try again shortly.",
     "reservation": "payment_failed",
     "payment": {
-      "id": "cda54439-cb3b-4b70-9a23-db1d43996036",
+      "id": "cc5bb96d-78fb-4ea9-99a3-847a923219ba",
       "status": "failed",
       "amount": "212.00",
       "currency": "EUR",
       "failureReason": "provider_unavailable",
-      "createdAt": "2026-12-01T13:06:54.001Z"
+      "createdAt": "2026-12-01T13:14:39.595Z"
     }
   },
   "after_recovery": "confirmed",

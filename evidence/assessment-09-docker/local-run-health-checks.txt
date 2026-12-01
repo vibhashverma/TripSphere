@@ -1,0 +1,24 @@
+Local (no-Docker) run — health checks captured 2026-12-01T18:55:41+05:30
+GET http://127.0.0.1:8101/health -> {"status":"ok","service":"pricing"}
+GET http://127.0.0.1:8102/health -> {"status":"ok","service":"search"}
+GET http://127.0.0.1:4000/health -> {"status":"ok"}
+GET http://127.0.0.1:4000/ready -> {"status":"ready"}
+
+# TYPE tripsphere_http_requests_total counter
+tripsphere_http_requests_total{method="GET",route="unmatched",status="404"} 2529
+tripsphere_http_requests_total{method="GET",route="/ready",status="200"} 3
+tripsphere_http_requests_total{method="GET",route="/properties",status="200"} 409
+tripsphere_http_requests_total{method="GET",route="/properties/:id",status="200"} 205
+tripsphere_http_requests_total{method="GET",route="/properties/:id/availability",status="200"} 400
+tripsphere_http_requests_total{method="POST",route="/holds",status="201"} 345
+tripsphere_http_requests_total{method="POST",route="/holds",status="409"} 200
+
+Processes listening:
+3000 pid 20544
+4000 pid 10412
+5440 pid 18168
+5440 pid 18168
+8101 pid 17272
+8102 pid 3736
+
+Docker: NOT installed on this machine -> docker compose was not run.

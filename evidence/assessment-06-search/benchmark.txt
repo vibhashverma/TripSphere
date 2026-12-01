@@ -1,0 +1,1 @@
+rank 1000 properties: 28.7 ms/query, matched=989, top score=0.9949

@@ -1,0 +1,11 @@
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mC:/Users/hp/Desktop/TripSphere/apps/web[39m
+
+ [32m✓[39m tests/validation.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 90[2mms[22m[39m
+ [32m✓[39m tests/components.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 357[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 18:45:43
+[2m   Duration [22m 5.43s[2m (transform 305ms, setup 1.10s, collect 971ms, tests 447ms, environment 5.02s, prepare 801ms)[22m
+

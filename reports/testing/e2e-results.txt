@@ -1,0 +1,22 @@
+
+> tripsphere@1.0.0 seed
+> npm -w apps/booking-api run seed
+
+
+> @tripsphere/booking-api@1.0.0 seed
+> tsx src/seed.ts
+
+seeded 7 properties; demo password: Passw0rd!demo
+
+Running 8 tests using 1 worker
+
+  ok 1 [chromium] › e2e\staff.spec.ts:4:1 › property manager: dashboard, scoped properties, inventory calendar, reservations (21.6s)
+  ok 2 [chromium] › e2e\staff.spec.ts:37:1 › support agent: lookup by reference shows masked traveler data and payment status (10.5s)
+  ok 3 [chromium] › e2e\staff.spec.ts:54:1 › admin: analytics, users, payments, audit log and system status (5.2s)
+  ok 4 [chromium] › e2e\staff.spec.ts:74:1 › access control in the UI: guests are sent to sign-in; wrong roles see an access message (12.2s)
+  ok 5 [chromium] › e2e\staff.spec.ts:84:1 › keyboard & a11y basics: skip link first in tab order, form fields have labels (9.6s)
+  ok 6 [chromium] › e2e\traveler.spec.ts:6:1 › traveler journey: search → filter → details → hold → checkout (invalid, declined, success) → itinerary → cancel → refund (52.6s)
+  ok 7 [chromium] › e2e\traveler.spec.ts:119:1 › delayed sandbox payment stays pending (never confirmed early) and no inventory leak is visible (7.9s)
+  ok 8 [chromium] › e2e\traveler.spec.ts:131:1 › responsive layout: mobile viewport search page has no horizontal overflow (2.7s)
+
+  8 passed (2.2m)

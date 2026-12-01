@@ -1,0 +1,1 @@
+5000 quotes (14 nights each) in 0.946s -> 0.189 ms/quote; invariant OK; sample total=2142.27

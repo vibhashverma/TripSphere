@@ -1,0 +1,4 @@
+GitHub Actions workflows parsed with PyYAML (syntax only). THEY HAVE NOT BEEN RUN ON GITHUB.
+.github/workflows\ci.yml -> jobs: python-services, api, web, e2e, images
+.github/workflows\release.yml -> jobs: publish, staging, production, github-release
+.github/workflows\security.yml -> jobs: secrets, dependencies, codeql

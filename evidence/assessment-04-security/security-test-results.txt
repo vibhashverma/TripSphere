@@ -1,0 +1,46 @@
+
+> @tripsphere/booking-api@1.0.0 test
+> vitest run security --reporter=verbose
+
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mc:/Users/hp/Desktop/TripSphere/apps/booking-api[39m
+
+ [32m✓[39m tests/security.test.ts[2m > [22mauthentication[2m > [22mrejects unauthenticated access to protected routes
+ [32m✓[39m tests/security.test.ts[2m > [22mauthentication[2m > [22mrejects tampered, wrong-secret and expired tokens
+ [32m✓[39m tests/security.test.ts[2m > [22mauthentication[2m > [22mrole claim in the token is not trusted: DB role wins
+ [32m✓[39m tests/security.test.ts[2m > [22mauthentication[2m > [22mregistration cannot choose a role; weak passwords and duplicate emails are rejected[33m 309[2mms[22m[39m
+ [32m✓[39m tests/security.test.ts[2m > [22mauthentication[2m > [22mlogin errors are uniform (no user enumeration) and never reveal the hash
+ [32m✓[39m tests/security.test.ts[2m > [22mauthentication[2m > [22mrefresh tokens rotate; reuse of a rotated token revokes the whole family
+ [32m✓[39m tests/security.test.ts[2m > [22mauthentication[2m > [22mlogout revokes the refresh token
+ [32m✓[39m tests/security.test.ts[2m > [22mauthentication[2m > [22msuspending a user invalidates their existing access token immediately
+ [32m✓[39m tests/security.test.ts[2m > [22mauthentication[2m > [22mprofile update cannot touch role/email
+ [32m✓[39m tests/security.test.ts[2m > [22mbooking ownership (cross-user access)[2m > [22manother traveler cannot read, cancel, pay or look up my booking (404, not 403: no existence oracle)
+ [32m✓[39m tests/security.test.ts[2m > [22mbooking ownership (cross-user access)[2m > [22mtraveler lists never include other users' bookings
+ [32m✓[39m tests/security.test.ts[2m > [22mbooking ownership (cross-user access)[2m > [22mcannot reserve against, or release, someone else's hold
+ [32m✓[39m tests/security.test.ts[2m > [22mbooking ownership (cross-user access)[2m > [22mcannot read another user's itinerary/notifications (scoped by token, no id parameter to tamper with)
+ [32m✓[39m tests/security.test.ts[2m > [22mbooking ownership (cross-user access)[2m > [22mmalformed reference/ids are rejected before touching the DB
+ [32m✓[39m tests/security.test.ts[2m > [22mrole & resource-level permissions[2m > [22mtravelers cannot use manager, support or admin APIs
+ [32m✓[39m tests/security.test.ts[2m > [22mrole & resource-level permissions[2m > [22mproperty managers cannot use admin or support APIs; support cannot use manager/admin APIs
+ [32m✓[39m tests/security.test.ts[2m > [22mrole & resource-level permissions[2m > [22mmanager B cannot read or change manager A's property inventory, rates, rooms or reservations
+ [32m✓[39m tests/security.test.ts[2m > [22mrole & resource-level permissions[2m > [22mmanager A can manage own property; sees guest data for own reservations only
+ [32m✓[39m tests/security.test.ts[2m > [22mrole & resource-level permissions[2m > [22mmanager cannot lower inventory below held/booked units or edit the past
+ [32m✓[39m tests/security.test.ts[2m > [22mrole & resource-level permissions[2m > [22mprivilege changes: only admins; admins cannot demote themselves; manager assignment requires the manager role
+ [32m✓[39m tests/security.test.ts[2m > [22msupport agent: controlled access to traveler data[2m > [22mcan look up by reference but sees masked emails; lookups are audited
+ [32m✓[39m tests/security.test.ts[2m > [22msupport agent: controlled access to traveler data[2m > [22mlookup requires a reference or search term (no bulk dump)
+ [32m✓[39m tests/security.test.ts[2m > [22msupport agent: controlled access to traveler data[2m > [22msupport can cancel on behalf of a traveler and it is attributed in the audit trail
+ [32m✓[39m tests/security.test.ts[2m > [22msupport agent: controlled access to traveler data[2m > [22madmins see unmasked data; managers see their own guests unmasked
+ [32m✓[39m tests/security.test.ts[2m > [22mpayment status verification[2m > [22mclients cannot set payment/reservation status or amount through any endpoint
+ [32m✓[39m tests/security.test.ts[2m > [22mpayment status verification[2m > [22mwebhooks: missing, wrong, tampered and stale signatures are rejected and change nothing
+ [32m✓[39m tests/security.test.ts[2m > [22mpayment status verification[2m > [22mwebhook for an unknown payment is recorded, not applied
+ [32m✓[39m tests/security.test.ts[2m > [22mpayment status verification[2m > [22mmalformed signed payload is a 400 (no crash)
+ [32m✓[39m tests/security.test.ts[2m > [22mpayment status verification[2m > [22manother user cannot settle my sandbox payment
+ [32m✓[39m tests/security.test.ts[2m > [22minput hardening & safe errors[2m > [22mSQL-injection style input is treated as data
+ [32m✓[39m tests/security.test.ts[2m > [22minput hardening & safe errors[2m > [22moversized bodies are rejected; error bodies never expose internals
+ [32m✓[39m tests/security.test.ts[2m > [22minput hardening & safe errors[2m > [22msecurity headers are set and x-powered-by is hidden
+ [32m✓[39m tests/security.test.ts[2m > [22minput hardening & safe errors[2m > [22mmanager-supplied property fields are validated (strict schema, enum, ranges)
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m33 passed[39m[22m[90m (33)[39m
+[2m   Start at [22m 18:45:12
+[2m   Duration [22m 7.48s[2m (transform 574ms, setup 0ms, collect 1.76s, tests 4.60s, environment 0ms, prepare 267ms)[22m
+
