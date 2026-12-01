@@ -125,5 +125,5 @@ jobs:
       - uses: docker/build-push-action@v6
         with: { context: "${{ matrix.context }}", file: "${{ matrix.file }}", push: false, load: true, tags: "tripsphere/${{ matrix.name }}:ci", cache-from: type=gha, cache-to: "type=gha,mode=max" }
       - name: Image vulnerability scan (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with: { image-ref: "tripsphere/${{ matrix.name }}:ci", severity: "CRITICAL,HIGH", ignore-unfixed: true, exit-code: "0", format: table }
