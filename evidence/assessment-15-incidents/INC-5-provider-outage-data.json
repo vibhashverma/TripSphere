@@ -1,0 +1,18 @@
+{
+  "incident": "INC-5 provider outage",
+  "during_outage": {
+    "http": 503,
+    "message": "Payment provider is unavailable. You have not been charged; please try again shortly.",
+    "reservation": "payment_failed",
+    "payment": {
+      "id": "cda54439-cb3b-4b70-9a23-db1d43996036",
+      "status": "failed",
+      "amount": "212.00",
+      "currency": "EUR",
+      "failureReason": "provider_unavailable",
+      "createdAt": "2026-12-01T13:06:54.001Z"
+    }
+  },
+  "after_recovery": "confirmed",
+  "charges_at_provider_during_outage": 0
+}

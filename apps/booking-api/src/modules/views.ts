@@ -9,7 +9,7 @@ export async function reservationViews(rows: any[], viewer: Actor) {
   const [guests, pays, refunds, hist] = await Promise.all([
     q('SELECT reservation_id, full_name, email, is_primary FROM reservation_guests WHERE reservation_id = ANY($1) ORDER BY is_primary DESC', [ids]),
     q('SELECT reservation_id, id, status, amount, currency, failure_reason, created_at FROM payments WHERE reservation_id = ANY($1) ORDER BY created_at', [ids]),
-    q('SELECT reservation_id, status, amount, created_at FROM refunds WHERE reservation_id = ANY($1)', [ids]),
+    q('SELECT reservation_id, status, amount, created_at FROM refunds WHERE reservation_id = ANY($1) ORDER BY created_at DESC', [ids]),
     q('SELECT reservation_id, from_status, to_status, actor_role, reason, created_at FROM reservation_status_history WHERE reservation_id = ANY($1) ORDER BY id', [ids]),
   ]);
   const names = await q(`SELECT r.id, p.name AS property_name, p.city, p.country, p.timezone, rt.name AS room_name, rp.name AS rate_plan_name, u.full_name AS booker_name, u.email AS booker_email

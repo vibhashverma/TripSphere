@@ -1,0 +1,19 @@
+{
+  "pricing_outage_statuses": [
+    503,
+    503,
+    503,
+    503,
+    503,
+    503,
+    503,
+    503
+  ],
+  "breaker_fast_fail_ms": 327,
+  "elapsed_total_ms": 1977,
+  "search_outage": {
+    "status": 200,
+    "degraded": true,
+    "results": 1
+  }
+}

@@ -7,6 +7,7 @@ import { postJson, UpstreamClientError } from '../lib/http.js';
 import { isoDate, pageSchema } from '../http/util.js';
 import { log } from '../logger.js';
 import { quoteStay } from './quotes.js';
+import { sweepIfStale } from './booking.js';
 
 export const searchSchema = pageSchema.extend({
   destination: z.string().trim().max(100).optional(),
@@ -29,6 +30,7 @@ export async function searchProperties(raw: z.infer<typeof searchSchema>, reques
   if (checkIn < addDays(todayUtc(), -1)) throw badRequest('Check-in date is in the past');
   if (raw.minPrice !== undefined && raw.maxPrice !== undefined && raw.minPrice > raw.maxPrice) throw badRequest('minPrice cannot exceed maxPrice');
 
+  await sweepIfStale();
   const props = (await q(`SELECT id,name,slug,destination,city,country,property_type,star_rating,rating,review_count,amenities,currency,lat,lng,description
     FROM properties WHERE status='active' AND ($1::text IS NULL OR destination ILIKE '%'||$1||'%' OR city ILIKE '%'||$1||'%' OR name ILIKE '%'||$1||'%') ORDER BY id LIMIT 500`, [raw.destination || null])).rows;
   if (!props.length) return { items: [], total: 0, degraded: false, checkIn, checkOut };
@@ -82,6 +84,7 @@ const publicProperty = (p: any) => ({ id: p.id, name: p.name, slug: p.slug, dest
 export async function propertyDetails(id: string, opts: { checkIn?: string; checkOut?: string; guests: number; units: number }, requestId?: string) {
   const p = (await q("SELECT * FROM properties WHERE (id::text=$1 OR slug=$1) AND status='active'", [id])).rows[0];
   if (!p) throw notFound('Property not found');
+  await sweepIfStale();
   const rooms = (await q(`SELECT rt.*, COALESCE(json_agg(json_build_object('id',rp.id,'name',rp.name,'baseRate',rp.base_rate,'refundable',rp.refundable,'breakfast',rp.breakfast,'discountPercent',rp.discount_percent) ORDER BY rp.base_rate) FILTER (WHERE rp.id IS NOT NULL),'[]') AS rate_plans
     FROM room_types rt LEFT JOIN rate_plans rp ON rp.room_type_id=rt.id AND rp.status='active' WHERE rt.property_id=$1 AND rt.status='active' GROUP BY rt.id ORDER BY rt.name`, [p.id])).rows;
   const policy = (await q('SELECT name,free_until_days,late_fee_percent,noshow_fee_percent FROM cancellation_policies WHERE property_id=$1', [p.id])).rows[0] ?? null;

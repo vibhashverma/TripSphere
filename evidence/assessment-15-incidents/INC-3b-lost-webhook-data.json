@@ -1,0 +1,5 @@
+{
+  "incident": "INC-3 payment mismatch (b): lost webhook",
+  "status_while_provider_settled_but_callback_lost": "payment_pending",
+  "status_after_reconcile_job": "confirmed"
+}

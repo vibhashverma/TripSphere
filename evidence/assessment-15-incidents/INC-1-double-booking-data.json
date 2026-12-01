@@ -1,0 +1,37 @@
+{
+  "incident": "INC-1 double booking",
+  "scenario": "12 concurrent requests for the last unit of one night",
+  "pre_fix_naive_algorithm": {
+    "successful_holds": 12,
+    "final_row": {
+      "total": 1,
+      "held": 12
+    },
+    "verdict": "OVERSOLD (held > total)"
+  },
+  "post_fix_shipped_engine": {
+    "http_statuses": [
+      201,
+      409,
+      409,
+      409,
+      409,
+      409,
+      409,
+      409,
+      409,
+      409,
+      409,
+      409
+    ],
+    "error_codes": [
+      "sold_out"
+    ],
+    "final_row": {
+      "total_units": 1,
+      "held_units": 1,
+      "booked_units": 0
+    },
+    "verdict": "exactly one winner; invariant held_units+booked_units <= total_units"
+  }
+}

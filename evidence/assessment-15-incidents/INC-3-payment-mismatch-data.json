@@ -1,0 +1,25 @@
+{
+  "incident": "INC-3 payment mismatch (a): wrong amount",
+  "reservation_after_webhook": {
+    "status": "payment_failed",
+    "payment": {
+      "id": "48ade4f9-0bcc-4c4e-b65a-7e61d444e872",
+      "status": "failed",
+      "amount": "212.00",
+      "currency": "EUR",
+      "failureReason": "amount_mismatch",
+      "createdAt": "2026-12-01T13:06:52.579Z"
+    }
+  },
+  "refund": {
+    "amount": "1.00",
+    "status": "succeeded",
+    "reason": "amount_mismatch"
+  },
+  "reconciliation_row": {
+    "internal_state": "expected 212.00",
+    "provider_state": "collected 1.00 EUR",
+    "resolution": "amount_mismatch_refund_queued"
+  },
+  "after_correct_retry": "confirmed"
+}

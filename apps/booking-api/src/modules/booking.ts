@@ -143,6 +143,16 @@ export async function expireHolds(limit = 100): Promise<number> {
   });
 }
 
+let lastSweep = 0;
+/** Read paths call this: if any expired-but-unreleased hold exists (worker down/behind) release it first, so availability is never stale. Throttled. */
+export async function sweepIfStale(minIntervalMs = 2000) {
+  if (Date.now() - lastSweep < minIntervalMs) return 0;
+  lastSweep = Date.now();
+  const r = await q("SELECT 1 FROM inventory_holds WHERE status='active' AND expires_at < now() LIMIT 1");
+  return r.rowCount ? expireHolds() : 0;
+}
+export const _resetSweepThrottle = () => { lastSweep = 0; };
+
 // ---------------------------------------------------------------- reservations
 const guestSchema = z.object({ fullName: z.string().trim().min(2).max(120), email: z.string().trim().email().max(200).optional() });
 export const reservationInput = z.object({ holdId: z.string().uuid(), guests: z.array(guestSchema).min(1).max(10) });
@@ -228,7 +238,7 @@ export async function startPayment(actor: Actor, reservationId: string, token: s
  * The ONE place a payment result changes booking state. Used by sync charge response, signed webhooks and reconciliation,
  * so duplicates / reorderings / late results all converge on the same idempotent logic.
  */
-export async function applyPaymentOutcome(c: PoolClient, paymentId: string, outcome: 'succeeded' | 'failed', ctx: { providerRef?: string; reason?: string; source: string }) {
+export async function applyPaymentOutcome(c: PoolClient, paymentId: string, outcome: 'succeeded' | 'failed', ctx: { providerRef?: string; reason?: string; source: string; amount?: string; currency?: string }) {
   const pre = (await q('SELECT r.id AS rid, r.hold_id FROM payments p JOIN reservations r ON r.id=p.reservation_id WHERE p.id=$1', [paymentId], c)).rows[0];
   const hold = (await q('SELECT *, (expires_at > now()) AS live FROM inventory_holds WHERE id=$1 FOR UPDATE', [pre.hold_id], c)).rows[0]; // lock order: hold -> reservation -> payment
   const res = (await q('SELECT * FROM reservations WHERE id=$1 FOR UPDATE', [pre.rid], c)).rows[0];
@@ -249,6 +259,20 @@ export async function applyPaymentOutcome(c: PoolClient, paymentId: string, outc
     return { applied: true, status: 'failed' };
   }
 
+  // Verify what the provider says it collected against what we asked for. Never confirm on a mismatch.
+  if (ctx.amount !== undefined || ctx.currency !== undefined) {
+    const eq = (await q('SELECT ($1::numeric = $2::numeric) AS eq', [ctx.amount ?? pay.amount, pay.amount], c)).rows[0].eq as boolean;
+    if (!eq || (ctx.currency && ctx.currency.trim().toUpperCase() !== String(pay.currency).trim().toUpperCase())) {
+      await q("UPDATE payments SET status='failed', failure_reason='amount_mismatch', provider_ref=COALESCE($2,provider_ref), updated_at=now() WHERE id=$1", [paymentId, ref], c);
+      if (res.status === 'payment_pending') await transition(c, res, 'payment_failed', SYSTEM, 'amount_mismatch');
+      const rfm = await q(`INSERT INTO refunds(reservation_id,payment_id,amount,status,reason) VALUES ($1,$2,$3,'pending','amount_mismatch') ON CONFLICT (payment_id) DO NOTHING RETURNING id`, [res.id, paymentId, ctx.amount ?? pay.amount], c);
+      if (rfm.rowCount) await enqueue(c, 'refund', { refundId: rfm.rows[0].id }, { dedupeKey: `refund:${rfm.rows[0].id}` });
+      await q("INSERT INTO provider_reconciliation(provider,entity_type,entity_id,internal_state,provider_state,mismatch,resolution) VALUES ('sandbox','payment',$1,$2,$3,true,'amount_mismatch_refund_queued')", [paymentId, `expected ${pay.amount}`, `collected ${ctx.amount} ${ctx.currency ?? ''}`.trim()], c);
+      await notify(c, res.user_id, 'payment_failed', 'Payment amount did not match', `The amount collected for ${res.reference} did not match the booking total, so the booking was NOT confirmed and the amount will be refunded.`, `pay-mismatch:${paymentId}`);
+      await audit(c, null, 'payment.amount_mismatch', 'payment', paymentId, { expected: pay.amount, got: ctx.amount, source: ctx.source });
+      return { applied: true, status: 'failed' };
+    }
+  }
   await q("UPDATE payments SET status='succeeded', provider_ref=COALESCE($2,provider_ref), updated_at=now() WHERE id=$1", [paymentId, ref], c);
   if (res.status === 'payment_pending' && hold.status === 'active' && hold.live) {
     await moveInventory(c, hold, -1, +1); // held -> booked; sum unchanged so invariant I1 cannot break
@@ -262,7 +286,7 @@ export async function applyPaymentOutcome(c: PoolClient, paymentId: string, outc
   // Money arrived but we cannot honour the booking (hold expired / reservation no longer pending): refund in full, never confirm.
   await releaseHold(c, hold, 'expired');
   if (res.status === 'payment_pending' || res.status === 'payment_failed') await transition(c, res, 'hold_expired', SYSTEM, 'late_payment');
-  const rf = await q(`INSERT INTO refunds(reservation_id,payment_id,amount,status,reason) VALUES ($1,$2,$3,'pending','late_payment_hold_expired') ON CONFLICT (reservation_id) DO NOTHING RETURNING id`, [res.id, paymentId, pay.amount], c);
+  const rf = await q(`INSERT INTO refunds(reservation_id,payment_id,amount,status,reason) VALUES ($1,$2,$3,'pending','late_payment_hold_expired') ON CONFLICT (payment_id) DO NOTHING RETURNING id`, [res.id, paymentId, pay.amount], c);
   if (rf.rowCount) await enqueue(c, 'refund', { refundId: rf.rows[0].id }, { dedupeKey: `refund:${rf.rows[0].id}` });
   await q("INSERT INTO provider_reconciliation(provider,entity_type,entity_id,internal_state,provider_state,mismatch,resolution) VALUES ('sandbox','payment',$1,$2,'succeeded',true,'auto_refund_queued')", [paymentId, res.status], c);
   await notify(c, res.user_id, 'late_payment_refund', 'Payment received after hold expired', `Your payment for ${res.reference} arrived after the hold expired. It will be refunded in full.`, `late:${paymentId}`);
@@ -270,7 +294,7 @@ export async function applyPaymentOutcome(c: PoolClient, paymentId: string, outc
   return { applied: true, status: 'succeeded', confirmed: false };
 }
 
-const webhookSchema = z.object({ id: z.string().min(3).max(100), type: z.enum(['payment.succeeded', 'payment.failed', 'refund.succeeded']), data: z.object({ provider_ref: z.string().min(3).max(100), failure_reason: z.string().max(100).optional() }) });
+const webhookSchema = z.object({ id: z.string().min(3).max(100), type: z.enum(['payment.succeeded', 'payment.failed', 'refund.succeeded']), data: z.object({ provider_ref: z.string().min(3).max(100), failure_reason: z.string().max(100).optional(), amount: z.string().regex(/^\d+(\.\d{1,2})?$/).optional(), currency: z.string().length(3).optional() }) });
 
 export async function handlePaymentWebhook(rawBody: string, signature: string | undefined) {
   if (!verifyWebhook(rawBody, signature)) throw unauthorized('Invalid webhook signature');
@@ -283,7 +307,7 @@ export async function handlePaymentWebhook(rawBody: string, signature: string | 
     let outcome = 'ignored';
     if (!pay) outcome = 'unknown_payment';
     else if (evt.type === 'payment.succeeded' || evt.type === 'payment.failed') {
-      const r = await applyPaymentOutcome(c, pay.id, evt.type === 'payment.succeeded' ? 'succeeded' : 'failed', { providerRef: evt.data.provider_ref, reason: evt.data.failure_reason, source: 'webhook' });
+      const r = await applyPaymentOutcome(c, pay.id, evt.type === 'payment.succeeded' ? 'succeeded' : 'failed', { providerRef: evt.data.provider_ref, reason: evt.data.failure_reason, source: 'webhook', amount: evt.data.amount, currency: evt.data.currency });
       outcome = r.applied ? 'applied' : 'noop';
     }
     await q('UPDATE payment_events SET outcome=$2 WHERE id=$1', [ins.rows[0].id, outcome], c);
@@ -310,7 +334,7 @@ export async function cancelReservation(actor: Actor, reservationId: string, rea
     if (Number(fee.refund) > 0) {
       const pay = (await q("SELECT id FROM payments WHERE reservation_id=$1 AND status='succeeded'", [res.id], c)).rows[0];
       if (!pay) throw new Error('confirmed reservation without succeeded payment'); // integrity violation, roll back
-      const rf = (await q(`INSERT INTO refunds(reservation_id,payment_id,amount,status,reason) VALUES ($1,$2,$3,'pending',$4) ON CONFLICT (reservation_id) DO UPDATE SET reservation_id=excluded.reservation_id RETURNING id`, [res.id, pay.id, fee.refund, reason ?? 'cancellation'], c)).rows[0];
+      const rf = (await q(`INSERT INTO refunds(reservation_id,payment_id,amount,status,reason) VALUES ($1,$2,$3,'pending',$4) ON CONFLICT (payment_id) DO UPDATE SET payment_id=excluded.payment_id RETURNING id`, [res.id, pay.id, fee.refund, reason ?? 'cancellation'], c)).rows[0];
       await transition(c, res, 'refund_pending', SYSTEM, 'refund_queued');
       await enqueue(c, 'refund', { refundId: rf.id }, { dedupeKey: `refund:${rf.id}` });
     }
@@ -361,7 +385,7 @@ export async function markRefundDead(payload: { refundId: string }) {
 /** Controlled recovery: admin re-queues a failed refund. */
 export async function retryRefund(actor: Actor, reservationId: string) {
   await tx(async (c) => {
-    const rf = (await q("SELECT * FROM refunds WHERE reservation_id=$1 AND status IN ('failed','pending') FOR UPDATE", [reservationId], c)).rows[0];
+    const rf = (await q("SELECT * FROM refunds WHERE reservation_id=$1 AND status IN ('failed','pending') ORDER BY created_at DESC LIMIT 1 FOR UPDATE", [reservationId], c)).rows[0];
     if (!rf) throw notFound('No retryable refund');
     await q("UPDATE refunds SET status='pending', updated_at=now() WHERE id=$1", [rf.id], c);
     await q('DELETE FROM jobs WHERE dedupe_key=$1', [`refund:${rf.id}`], c);
@@ -377,7 +401,7 @@ registerHandler('reconcile_payment', async ({ paymentId }) => {
   const prov = await paymentProvider.getPaymentByKey(p.id);
   if (!prov) { await tx((c) => applyPaymentOutcome(c, p.id, 'failed', { reason: 'no_provider_record', source: 'reconcile' })); return; }
   if (prov.status === 'pending') throw new Error('provider still pending'); // job retry with backoff
-  await tx((c) => applyPaymentOutcome(c, p.id, prov.status as 'succeeded' | 'failed', { providerRef: prov.provider_ref, reason: prov.status === 'failed' ? 'card_declined' : undefined, source: 'reconcile' }));
+  await tx((c) => applyPaymentOutcome(c, p.id, prov.status as 'succeeded' | 'failed', { providerRef: prov.provider_ref, reason: prov.status === 'failed' ? 'card_declined' : undefined, source: 'reconcile', amount: prov.amount }));
 });
 
 export async function reconcileProviders(actor: Actor) {

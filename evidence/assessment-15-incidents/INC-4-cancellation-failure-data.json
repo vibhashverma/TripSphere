@@ -1,0 +1,45 @@
+{
+  "incident": "INC-4 cancellation failure (refund provider outage)",
+  "job_after_retries": {
+    "id": "11",
+    "type": "refund",
+    "status": "dead",
+    "attempts": 5,
+    "last_error": "payment provider unavailable"
+  },
+  "reservation_during_outage": {
+    "status": "refund_failed",
+    "history": [
+      "payment_pending",
+      "confirmed",
+      "cancelled",
+      "refund_pending",
+      "refund_failed"
+    ]
+  },
+  "reservation_after_admin_recovery": {
+    "status": "refunded",
+    "refund": {
+      "status": "succeeded",
+      "amount": "222.60"
+    }
+  },
+  "audit_trail": [
+    {
+      "action": "refund.succeeded",
+      "actor_role": "system"
+    },
+    {
+      "action": "refund.retry",
+      "actor_role": "admin"
+    },
+    {
+      "action": "refund.dead",
+      "actor_role": "system"
+    },
+    {
+      "action": "refund.succeeded",
+      "actor_role": "system"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "incident": "INC-2 stale inventory",
+  "before_read_counters": {
+    "held_units": 1
+  },
+  "detail_endpoint_after_fix": {
+    "available": 1,
+    "bookable": true
+  },
+  "counters_after": {
+    "held_units": 0
+  },
+  "root_cause": "Hold expiry depended solely on the background sweeper; with the worker down, expired holds kept inventory blocked and search/detail showed \"sold out\".",
+  "fix": "sweepIfStale() on search and detail (throttled, indexed partial scan) + opportunistic expiry inside createHold."
+}

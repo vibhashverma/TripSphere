@@ -2,7 +2,9 @@ name: CI
 on:
   push: { branches: [main] }
   pull_request:
-concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   NODE_VERSION: "22"
@@ -14,7 +16,9 @@ jobs:
     name: Pricing + Search (pytest, benchmarks)
     runs-on: ubuntu-latest
     strategy: { matrix: { svc: [pricing-service, search-service] } }
-    defaults: { run: { working-directory: apps/${{ matrix.svc }} } }
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.svc }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
