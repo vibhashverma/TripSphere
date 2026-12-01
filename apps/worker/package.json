@@ -1,0 +1,3 @@
+{ "name": "@tripsphere/worker", "version": "1.0.0", "private": true, "type": "module",
+  "scripts": { "dev": "tsx src/worker.ts", "start": "tsx src/worker.ts" },
+  "devDependencies": { "tsx": "^4.19.0" } }
