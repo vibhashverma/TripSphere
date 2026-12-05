@@ -1,0 +1,22 @@
+# Azure VM overlay: only Caddy (80/443) is published.
+#   docker compose -f docker-compose.yml -f docker-compose.azure.yml up -d --build
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN}
+    volumes:
+      - ./docker/Caddyfile.azure:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web, api]
+    networks: [internal]
+  api:
+    ports: !reset []
+  web:
+    ports: !reset []
+volumes:
+  caddy_data: {}
+  caddy_config: {}

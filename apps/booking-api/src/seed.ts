@@ -32,12 +32,14 @@ export async function seed(opts: { days?: number; reset?: boolean } = {}) {
   for (const [role, perms] of Object.entries(PERMISSIONS)) for (const p of perms) await q('INSERT INTO role_permissions(role,permission) VALUES ($1,$2)', [role, p]);
 
   const hash = await bcrypt.hash(DEMO_PASSWORD, 10);
+  // Hosted deployments set STAFF_PASSWORD so privileged accounts never use the public demo password.
+  const staffHash = process.env.STAFF_PASSWORD ? await bcrypt.hash(process.env.STAFF_PASSWORD, 10) : hash;
   const users: Record<string, string> = {};
   for (const [key, email, name, role] of [
     ['admin', 'admin@tripsphere.test', 'Alex Admin', 'admin'], ['support', 'support@tripsphere.test', 'Sam Support', 'support_agent'],
     ['manager', 'manager@tripsphere.test', 'Morgan Manager', 'property_manager'], ['manager2', 'manager2@tripsphere.test', 'Max Manager', 'property_manager'],
     ['traveler', 'traveler@tripsphere.test', 'Taylor Traveler', 'traveler'], ['traveler2', 'traveler2@tripsphere.test', 'Riley Traveler', 'traveler'],
-  ] as const) users[key] = (await q('INSERT INTO users(email,password_hash,full_name,role) VALUES ($1,$2,$3,$4) RETURNING id', [email, hash, name, role])).rows[0].id;
+  ] as const) users[key] = (await q('INSERT INTO users(email,password_hash,full_name,role) VALUES ($1,$2,$3,$4) RETURNING id', [email, role === 'traveler' ? hash : staffHash, name, role])).rows[0].id;
 
   const start = todayUtc();
   const props: Record<string, { id: string; rooms: { id: string; plans: string[] }[] }> = {};

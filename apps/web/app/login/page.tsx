@@ -27,8 +27,8 @@ function Login() {
         <Button type="submit" loading={m.isPending} className="w-full">Sign in</Button>
       </form>
       <p className="mt-4 text-sm text-slate-600">New here? <Link className="font-semibold text-brand-700 underline" href="/register">Create an account</Link></p>
-      <details className="mt-4 rounded-lg bg-slate-50 p-3 text-xs text-slate-600"><summary className="cursor-pointer font-semibold">Demo accounts (synthetic data) — password <code>Passw0rd!demo</code></summary>
-        <ul className="mt-2 space-y-1"><li>traveler@tripsphere.test</li><li>manager@tripsphere.test (property manager)</li><li>support@tripsphere.test (support agent)</li><li>admin@tripsphere.test (administrator)</li></ul></details>
+      <details className="mt-4 rounded-lg bg-slate-50 p-3 text-xs text-slate-600"><summary className="cursor-pointer font-semibold">Demo accounts (synthetic data) — traveler password <code>Passw0rd!demo</code></summary>
+        <ul className="mt-2 space-y-1"><li>traveler@tripsphere.test</li><li>manager@tripsphere.test (property manager)</li><li>support@tripsphere.test (support agent)</li><li>admin@tripsphere.test (administrator)</li></ul><p className="mt-2">On hosted deployments, staff accounts use a private password.</p></details>
     </Card>
   );
 }

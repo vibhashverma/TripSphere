@@ -50,6 +50,7 @@ services:
     environment:
       <<: *api-env
       SEED_DEMO: ${SEED_DEMO:-0}
+      STAFF_PASSWORD: ${STAFF_PASSWORD:-}
     command: ["sh", "-c", "node_modules/.bin/tsx apps/booking-api/src/migrate.ts && if [ \"$$SEED_DEMO\" = 1 ]; then node_modules/.bin/tsx apps/booking-api/src/seed.ts; fi"]
     depends_on: { postgres: { condition: service_healthy } }
     restart: "no"
