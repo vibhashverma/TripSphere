@@ -2,6 +2,12 @@
 
 Search destinations and properties, compare rooms and rate plans, **hold** inventory, pay in a **sandbox**, cancel with policy-based fees and refunds, manage itineraries. Property staff, support agents and administrators have their own portals. All data is synthetic; no real payments.
 
+## Live demo
+
+**https://tripsphere-4225fe.indiasouthcentral.cloudapp.azure.com**
+
+Hosted on an Azure VM (details: [docs/deployment/azure.md](docs/deployment/azure.md)). Sign in as `traveler@tripsphere.test` / `Passw0rd!demo`; staff accounts use a private password on the hosted site. Payments, e-mail, maps and the hotel provider are mocks. The VM may be paused to save cost.
+
 > Honest status of every assessment: [`reports/final-assessment/FINAL_PROJECT_REPORT.md`](reports/final-assessment/FINAL_PROJECT_REPORT.md). Project status: [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
 
 | Layer | Tech |
@@ -11,7 +17,7 @@ Search destinations and properties, compare rooms and rate plans, **hold** inven
 | Python services | FastAPI + Pydantic + pytest: **pricing-service** (Decimal money) and **search-service** (availability aggregation, ranking, recommendations, analytics) |
 | Data | PostgreSQL (system of record, raw SQL via `pg`, SQL migrations). Jobs run on Postgres (`SKIP LOCKED`). Redis is optional/unused — see DECISIONS D-03 |
 | Tests | Vitest + Supertest, pytest + HTTPX/TestClient, React Testing Library, Playwright |
-| DevOps | Dockerfiles + Compose (unverified here), GitHub Actions (unrun here), PowerShell scripts for no-Docker local run |
+| DevOps | Dockerfiles + Compose (running on the Azure VM), GitHub Actions (not yet fully green), PowerShell scripts for no-Docker local run |
 
 ## Run it locally on Windows — no Docker needed
 
@@ -53,7 +59,7 @@ npx tsx apps/booking-api/scripts/perf.ts                       # latency, conten
 node docs/api/build-api-docs.mjs      # regenerate OpenAPI + Postman after changing the endpoint table
 ```
 
-## Docker (written, **not verified on the author's machine — Docker is not installed there**)
+## Docker (verified on the Azure VM with the `docker-compose.azure.yml` overlay; not run on the author's own machine)
 
 ```bash
 cp .env.example .env     # set POSTGRES_PASSWORD, JWT_*_SECRET, PAYMENT_WEBHOOK_SECRET
