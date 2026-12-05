@@ -1,0 +1,16 @@
+# Azure deployment evidence, captured 2026-12-05T22:35:58Z
+## docker compose ps
+api | Up 4 minutes (healthy) | 4000/tcp
+caddy | Up 4 minutes | 0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 443/udp, 2019/tcp
+postgres | Up 12 minutes (healthy) | 5432/tcp
+pricing | Up 12 minutes (healthy) | 8000/tcp
+search | Up 12 minutes (healthy) | 8000/tcp
+web | Up 4 minutes (healthy) | 3000/tcp
+worker | Up 4 minutes (healthy) | 4000/tcp
+## HTTPS checks
+{"status":"ready"}  [/ready 200]
+HTTP/1.1 200 OK
+Strict-Transport-Security: max-age=31536000
+## live booking smoke test (synthetic data)
+search 200; hold 201 (INR 72576.00); reservation 201 payment_pending; payment 200 confirmed; cancel 200 refund_pending; after worker: refunded
+admin + public demo password: 401; admin + private password: 200; POST /sandbox/outage: 404; ports 3000/4000/5432 closed from internet

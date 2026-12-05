@@ -36,14 +36,14 @@ Self-estimates are **my own conservative estimates, not evaluator scores**, usin
 | 06 | FastAPI search/recommendation | Completed and verified | 87 | indicative-price ranking |
 | 07 | Reservation consistency engine | Completed and verified | 94 | — |
 | 08 | Travel integrations | **Mocked** | 72 | no real provider integrated |
-| 09 | Docker travel stack | Partially verified | 62 | Docker never built/run |
+| 09 | Docker travel stack | Completed and verified (on Azure VM) | 80 | not run locally; Redis unused |
 | 10 | Git collaboration | Partially completed | 55 | no remote: no PRs/protection |
 | 11 | Travel CI/CD | Implemented, not run | 55 | workflows never executed |
 | 12 | Reservation testing | Completed and verified | 88 | API-level frozen-clock timezone tests missing |
 | 13 | API documentation | Completed and verified | 90 | some generic body schemas |
-| 14 | Production deployment | **Not completed — blocked** | 30 | not deployed |
+| 14 | Production deployment | Partially completed | 70 | deployed with HTTPS; no scheduled backups, monitoring or automated deploy |
 | 15 | Incident simulation | Completed and verified | 90 | INC-1 via reference algorithm |
-| | **Total** | | **1,169 / 1,500 (78%) — "Competent"** | |
+| | **Total** | | **1,227 / 1,500 (82%)** (rows 09 and 14 revised after deployment) | |
 
 **Critical-failure check** (the brief says a high total cannot hide these): no known unresolved security or data-integrity failure; the inventory invariant is enforced by the database and tested. The weak scores come from unverified delivery items (Docker, CI, deployment, Git remote) and mocks, not from correctness defects.
 
@@ -71,7 +71,7 @@ GitHub URL: **none — no remote configured**. Local repo: `main`, tag `v1.0.0`.
 Mocked providers; Redis unused; tokens in localStorage; in-memory rate limiting; no CSP/MFA; native date inputs; no interactive map; hold TTL fixed by env; single region; sandbox endpoints exist outside production; Next.js dev indicator visible in the recorded video (dev server used).
 
 ## 10. Deployment status and remaining blockers
-**Not deployed.** Blockers needing the owner: a VM/managed host, a domain/DNS, a GitHub remote (for CI/branch protection/PRs), Docker on a machine to verify images, and real provider sandbox credentials if real integrations are wanted. See `TODO.md`.
+**Deployed** to an Azure VM: https://tripsphere-4225fe.indiasouthcentral.cloudapp.azure.com (see `docs/deployment/azure.md`, evidence `evidence/assessment-14-deployment/azure-deployment.txt`). Open: scheduled backups, monitoring, automated deploy, real provider credentials. Earlier statements in this report about Docker never being built refer to the pre-deployment state. See `TODO.md`.
 
 ## 11. Process notes
 A tool-encoding mishap truncated `booking.ts` once mid-session; it was restored from the working context and re-verified by the full suite before being committed (commit `463c721`). Ports 8001/8002 and 4000 on the dev machine are shared with another local project; TripSphere uses 8101/8102 and its health probes verify service identity.

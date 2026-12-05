@@ -6,6 +6,7 @@ COPY apps/booking-api/package.json apps/booking-api/
 COPY apps/worker/package.json apps/worker/
 COPY apps/web/package.json apps/web/
 RUN npm ci --omit=dev -w apps/booking-api -w apps/worker --include-workspace-root=false
+RUN mkdir -p apps/booking-api/node_modules   # holds packages npm could not hoist
 
 FROM node:22-alpine
 ENV NODE_ENV=production
@@ -13,6 +14,7 @@ WORKDIR /app
 RUN addgroup -S app && adduser -S app -G app
 COPY --from=deps /app/node_modules ./node_modules
 COPY apps/booking-api ./apps/booking-api
+COPY --from=deps /app/apps/booking-api/node_modules ./apps/booking-api/node_modules
 COPY apps/worker ./apps/worker
 COPY database ./database
 COPY docs/api ./docs/api
