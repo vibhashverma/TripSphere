@@ -1,5 +1,5 @@
 # Booking API and Worker share this image (different command). Build context = repo root.
-FROM node:22-alpine AS deps
+FROM node:26-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/booking-api/package.json apps/booking-api/
@@ -8,7 +8,7 @@ COPY apps/web/package.json apps/web/
 RUN npm ci --omit=dev -w apps/booking-api -w apps/worker --include-workspace-root=false
 RUN mkdir -p apps/booking-api/node_modules   # holds packages npm could not hoist
 
-FROM node:22-alpine
+FROM node:26-alpine
 ENV NODE_ENV=production
 WORKDIR /app
 RUN addgroup -S app && adduser -S app -G app
